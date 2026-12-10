@@ -172,25 +172,32 @@ public sealed class PresetGlyph : FrameworkElement
         ReticleDrawing.Draw(dc, _reticle, new Point(ActualWidth / 2, ActualHeight / 2), 0.82, 0.82);
 }
 
-internal enum PreviewScene { Contrast, Grid, Light, Dark, Split }
-
 public sealed class PreviewSurface : FrameworkElement
 {
-    private static readonly Brush DotBrush = ReticleDrawing.Brush("#3D5356");
+    private static readonly Brush DotBrush = ReticleDrawing.Brush("#3F4A65");
     private static readonly Brush LightDotBrush = ReticleDrawing.Brush("#B3BCD2");
-    private static readonly Brush LabelBrush = ReticleDrawing.Brush("#91A4A7");
+    private static readonly Brush LabelBrush = ReticleDrawing.Brush("#A9B6D1");
     private static readonly Brush LightLabelBrush = ReticleDrawing.Brush("#515A75");
-    private static readonly Pen Rule = new(ReticleDrawing.Brush("#33474B"), 1);
+    private static readonly Pen Rule = new(ReticleDrawing.Brush("#303C56"), 1);
     private static readonly Pen LightRule = new(ReticleDrawing.Brush("#BBC5DA"), 1);
     private static readonly Brush Dark = ReticleDrawing.Brush("#101519");
     private static readonly Brush Light = ReticleDrawing.Brush("#DDE8E7");
     private static readonly Brush Gradient = new RadialGradientBrush(
-        (Color)ColorConverter.ConvertFromString("#253236"), (Color)ColorConverter.ConvertFromString("#181F23"))
+        (Color)ColorConverter.ConvertFromString("#2F3550"), (Color)ColorConverter.ConvertFromString("#181C2B"))
     {
         RadiusX = 0.58, RadiusY = 0.79
     };
 
+    private static readonly Brush Checker = CreateChecker();
+    private static readonly Brush Sunset = new LinearGradientBrush(new GradientStopCollection
+    {
+        new(Color.FromRgb(27, 38, 64), 0),
+        new(Color.FromRgb(95, 55, 81), 0.53),
+        new(Color.FromRgb(238, 163, 120), 1)
+    }, 28);
+
     private Reticle _reticle = new();
+    private Brush _customBackground = Dark;
     private PreviewScene _scene;
     private int _zoom = 4;
 
@@ -204,11 +211,13 @@ public sealed class PreviewSurface : FrameworkElement
         InvalidateVisual();
     }
 
-    internal void Refresh(Reticle reticle, PreviewScene scene, int zoom)
+    internal void Refresh(Reticle reticle, PreviewScene scene, int zoom, string background)
     {
         _reticle = reticle;
         _scene = scene;
         _zoom = zoom;
+        if (scene == PreviewScene.Custom)
+            _customBackground = ReticleDrawing.Brush(background);
         InvalidateVisual();
     }
 
@@ -233,7 +242,15 @@ public sealed class PreviewSurface : FrameworkElement
                 DrawSplit(dc, bounds);
         }
         else
-            dc.DrawRectangle(_scene switch { PreviewScene.Light => Light, PreviewScene.Dark => Dark, _ => Gradient }, null, bounds);
+            dc.DrawRectangle(_scene switch
+            {
+                PreviewScene.Light => Light,
+                PreviewScene.Dark => Dark,
+                PreviewScene.Checker => Checker,
+                PreviewScene.Sunset => Sunset,
+                PreviewScene.Custom => _customBackground,
+                _ => Gradient
+            }, null, bounds);
 
         if (_guides && _comparison is null && _scene is (PreviewScene.Grid or PreviewScene.Light))
         {
@@ -262,6 +279,26 @@ public sealed class PreviewSurface : FrameworkElement
         else
             DrawPreviewReticle(dc, _reticle, center);
         dc.Pop();
+    }
+
+    private static Brush CreateChecker()
+    {
+        var tile = new DrawingGroup();
+        using (var drawing = tile.Open())
+        {
+            drawing.DrawRectangle(ReticleDrawing.Brush("#222736"), null, new Rect(0, 0, 32, 32));
+            var alternate = ReticleDrawing.Brush("#646E83");
+            drawing.DrawRectangle(alternate, null, new Rect(0, 0, 16, 16));
+            drawing.DrawRectangle(alternate, null, new Rect(16, 16, 16, 16));
+        }
+        var brush = new DrawingBrush(tile)
+        {
+            TileMode = TileMode.Tile,
+            ViewportUnits = BrushMappingMode.Absolute,
+            Viewport = new Rect(0, 0, 32, 32)
+        };
+        brush.Freeze();
+        return brush;
     }
 
     private static void DrawSplit(DrawingContext dc, Rect bounds)
@@ -293,7 +330,7 @@ public sealed class PreviewSurface : FrameworkElement
     private void DrawRulers(DrawingContext dc, Rect bounds, Point center)
     {
         const int edge = 20;
-        var strip = ReticleDrawing.Brush("#202A2D");
+        var strip = ReticleDrawing.Brush("#1E2435");
         dc.DrawRectangle(strip, null, new Rect(0, 0, bounds.Width, edge));
         dc.DrawRectangle(strip, null, new Rect(0, 0, edge, bounds.Height));
         var dpi = VisualTreeHelper.GetDpi(this);

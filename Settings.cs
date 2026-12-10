@@ -7,6 +7,7 @@ using System.Text.Json;
 namespace Prism;
 
 public enum ReticleShape { Cross, TShape, Dot, Ring, Diagonal, Chevron, Brackets, Cat }
+internal enum PreviewScene { Contrast, Grid, Light, Dark, Split, Checker, Sunset, Custom }
 public enum PlacementMode { ActiveMonitor, FixedMonitor }
 public enum OverlayStartupMode { Restore, Enabled, Disabled }
 
@@ -82,6 +83,8 @@ public sealed record Preset(string Name, string Description, Reticle Reticle);
 
 public sealed class Settings
 {
+    internal const int MaximumCanvasZoom = 16;
+
     public Reticle Reticle { get; set; } = new();
     public List<Preset> Presets { get; set; } = new();
     public List<string> FavoriteProfileNames { get; set; } = new();
@@ -94,6 +97,10 @@ public sealed class Settings
     public bool CheckUpdates { get; set; } = true;
     public bool StartInTray { get; set; }
     public bool ReduceMotion { get; set; }
+    public int CanvasScene { get; set; } = (int)PreviewScene.Grid;
+    public int CanvasZoom { get; set; } = 4;
+    public bool CanvasGuides { get; set; } = true;
+    public string CanvasColor { get; set; } = "#303D56";
     public bool ShowTrayProfiles { get; set; } = true;
     public OverlayStartupMode OverlayAtStartup { get; set; }
 
@@ -119,6 +126,9 @@ public sealed class Settings
             if (settings.HotkeyModifiers is not (3 or 5 or 6))
                 settings.HotkeyModifiers = 6;
             settings.HotkeyKey = Math.Clamp(settings.HotkeyKey, 0x70, 0x7B);
+            settings.CanvasScene = Enum.IsDefined((PreviewScene)settings.CanvasScene) ? settings.CanvasScene : (int)PreviewScene.Grid;
+            settings.CanvasZoom = Math.Clamp(settings.CanvasZoom, 1, MaximumCanvasZoom);
+            settings.CanvasColor = Reticle.NormalizeColor(settings.CanvasColor) ?? "#303D56";
             return settings;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)

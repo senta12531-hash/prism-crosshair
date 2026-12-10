@@ -21,7 +21,7 @@ public partial class MainWindow
 
     private readonly List<Reticle> _undoHistory = new();
     private readonly List<Reticle> _redoHistory = new();
-    private Thumb? _historyDrag;
+    private IInputElement? _historyDrag;
     private bool _replayingHistory;
     private bool _workspaceInitialized;
     private bool _guidesVisible = true;
@@ -43,7 +43,7 @@ public partial class MainWindow
         if (_replayingHistory)
             return;
 
-        var drag = Mouse.Captured as Thumb;
+        var drag = Mouse.Captured is Thumb || Preview.IsMouseCaptured ? Mouse.Captured : null;
         if (drag is not null && drag == _historyDrag)
             return;
 
@@ -98,7 +98,17 @@ public partial class MainWindow
 
     private void WorkspaceKeyDown(object sender, KeyEventArgs e)
     {
-        if (!EditorPanel.IsVisible || e.OriginalSource is TextBoxBase || Keyboard.Modifiers != ModifierKeys.Control)
+        if (!EditorPanel.IsVisible)
+            return;
+
+        if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            InspectorSearch.Focus();
+            InspectorSearch.SelectAll();
+            e.Handled = true;
+            return;
+        }
+        if (e.OriginalSource is TextBoxBase || Preview.IsMouseCaptured || Keyboard.Modifiers != ModifierKeys.Control)
             return;
 
         if (e.Key == Key.Z)
@@ -114,25 +124,29 @@ public partial class MainWindow
     private void GuidesClick(object sender, RoutedEventArgs e)
     {
         _guidesVisible = !_guidesVisible;
+        _settings.CanvasGuides = _guidesVisible;
         UpdateDisplayOptions();
+        ScheduleSave();
     }
 
     private void CompareClick(object sender, RoutedEventArgs e)
     {
         _comparison = _comparison is null && _undoHistory.Count > 0 ? _undoHistory[^1] : null;
+        if (_comparison is not null)
+            SetCanvasMoveMode(false);
         UpdateDisplayOptions();
     }
 
     private void UpdateDisplayOptions()
     {
         Preview.SetDisplayOptions(_guidesVisible, _comparison);
+        RefreshPreview();
         RefreshWorkspaceButtons();
     }
 
     private void ActualSizeClick(object sender, RoutedEventArgs e)
     {
-        _zoom = 1;
-        RefreshPreview();
+        SetCanvasZoom(1);
         Notice.Text = "Масштаб 1:1. Толщина и размер показаны в пикселях экрана.";
     }
 

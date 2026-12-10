@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -16,7 +17,7 @@ public partial class MainWindow
 
     private static readonly string[] OutlineColors = { "#000000", "#333738", "#FFFFFF", "#D9C59F", "#3E6980", "#AC5568" };
 
-    private sealed record SliderBinding(Slider Input, TextBlock Label, TextBlock Value, Func<Reticle, int> Read,
+    private sealed record SliderBinding(Slider Input, TextBlock Label, TextBox Value, TextBlock Units, Func<Reticle, int> Read,
         Func<Reticle, bool> Enabled);
     private readonly List<SliderBinding> _sliders = new();
     private bool _synchronizing;
@@ -27,8 +28,10 @@ public partial class MainWindow
     private void ConfigureEditor()
     {
         _synchronizing = true;
-        SceneBox.ItemsSource = new[] { "Контраст", "Сетка", "Светлый", "Тёмный", "Свет и тень" };
-        SceneBox.SelectedIndex = (int)PreviewScene.Grid;
+        SceneBox.ItemsSource = new[] { "Контраст", "Сетка", "Светлый", "Тёмный", "Свет и тень", "Шахматный", "Предзакатный", "Свой цвет" };
+        SceneBox.SelectedIndex = _settings.CanvasScene;
+        _zoom = _settings.CanvasZoom;
+        _guidesVisible = _settings.CanvasGuides;
         _tuningGroups = new[]
         {
             (ShapeTool, (FrameworkElement)ShapeDetails),
@@ -71,7 +74,9 @@ public partial class MainWindow
         ConfigureAdvancedReticle();
 
         ConfigureProfiles();
+        ConfigureInspector();
         RefreshEditor();
+        UpdateDisplayOptions();
     }
 
     private void AddPalette(Panel panel, string[] palette, bool outline)
@@ -107,46 +112,92 @@ public partial class MainWindow
     private void TuningClick(object sender, RoutedEventArgs e)
     {
         var selected = (Button)sender;
-        SelectTuning(selected == _activeTuning ? null : selected);
-        if (_activeTuning == selected && Keyboard.FocusedElement == selected)
-            _tuningGroups.First(group => group.Button == selected).Panel.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+        InspectorSearch.Clear();
+        SelectTuning(selected);
+        InspectorScroll.ScrollToTop();
     }
 
     private void WindowKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape || _activeTuning is not { } open || !EditorPanel.IsVisible)
-            return;
-
-        SelectTuning(null);
-        open.Focus();
-        e.Handled = true;
+        if (e.Key == Key.Escape && Preview.IsMouseCaptured)
+        {
+            Preview.ReleaseMouseCapture();
+            e.Handled = true;
+        }
     }
 
     private void AddSlider(Panel parent, string title, int minimum, int maximum, string units,
         Func<Reticle, int> read, Func<Reticle, int, Reticle> write, Func<Reticle, bool>? enabled = null)
     {
-        var row = new StackPanel { Margin = new Thickness(7, 4, 7, 0) };
-        var header = new DockPanel();
+        var row = new StackPanel { Margin = new Thickness(7, 3, 7, 7) };
         var label = new TextBlock { Text = title, FontSize = 12 };
-        var value = new TextBlock { FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 11,
-            Foreground = (Brush)FindResource("MutedBrush") };
-        DockPanel.SetDock(value, Dock.Right);
-        header.Children.Add(value);
-        header.Children.Add(label);
-        row.Children.Add(header);
+        row.Children.Add(label);
 
-        var slider = new Slider { Minimum = minimum, Maximum = maximum, SmallChange = 1, LargeChange = 5 };
+        var controls = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
+        var entry = new TextBox
+        {
+            Width = 48, MinHeight = 29, MaxLength = 6, Padding = new Thickness(4, 0, 4, 0), TextAlignment = TextAlignment.Center,
+            FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12, Margin = new Thickness(8, 0, 0, 0)
+        };
+        var unit = new TextBlock { Text = units.Trim(), Width = 24, VerticalAlignment = VerticalAlignment.Center,
+            TextAlignment = TextAlignment.Right, Foreground = (Brush)FindResource("MutedBrush"), FontSize = 11 };
+        var slider = new Slider { Minimum = minimum, Maximum = maximum, SmallChange = 1, LargeChange = 5, VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(slider, title);
+        AutomationProperties.SetName(entry, $"{title} — точное значение");
+        DockPanel.SetDock(unit, Dock.Right);
+        DockPanel.SetDock(entry, Dock.Right);
+        controls.Children.Add(unit);
+        controls.Children.Add(entry);
+        controls.Children.Add(slider);
+        row.Children.Add(controls);
+        parent.Children.Add(row);
+
+        void RestoreEntry()
+        {
+            entry.Tag = null;
+            entry.Text = ((int)slider.Value).ToString(CultureInfo.InvariantCulture);
+        }
+
+        void CommitEntry()
+        {
+            if (!int.TryParse(entry.Text.Trim().Replace('−', '-'), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
+            {
+                entry.Tag = "invalid";
+                return;
+            }
+
+            slider.Value = Math.Clamp(value, minimum, maximum);
+            RestoreEntry();
+        }
+
+        entry.ToolTip = $"Диапазон {minimum}…{maximum}{units}. Enter применяет значение.";
+        entry.GotKeyboardFocus += (_, _) => entry.SelectAll();
+        entry.LostKeyboardFocus += (_, _) => { CommitEntry(); RestoreEntry(); };
+        entry.PreviewKeyDown += (_, e) =>
+        {
+            switch (e.Key)
+            {
+                case Key.Enter: CommitEntry(); break;
+                case Key.Escape: RestoreEntry(); break;
+                case Key.Up: slider.Value += 1; break;
+                case Key.Down: slider.Value -= 1; break;
+                default: return;
+            }
+            e.Handled = true;
+        };
+        var menu = new ContextMenu();
+        var reset = new MenuItem { Header = "Значение по умолчанию" };
+        reset.Click += (_, _) => slider.Value = read(new Reticle());
+        menu.Items.Add(reset);
+        slider.ContextMenu = menu;
         slider.ValueChanged += (_, _) =>
         {
-            value.Text = $"{(int)slider.Value}{units}";
+            RestoreEntry();
             if (!_synchronizing)
                 SetReticle(write(_settings.Reticle, (int)slider.Value));
         };
-        value.Text = $"{(int)slider.Value}{units}";
-        row.Children.Add(slider);
-        parent.Children.Add(row);
-        _sliders.Add(new SliderBinding(slider, label, value, read, enabled ?? (_ => true)));
+        RestoreEntry();
+        _sliders.Add(new SliderBinding(slider, label, entry, unit, read, enabled ?? (_ => true)));
     }
 
     private void SetReticle(Reticle reticle)
@@ -182,23 +233,20 @@ public partial class MainWindow
             ReticleShape.Ring => $"Диаметр {reticle.Length} px",
             _ => $"Длина {reticle.Length} px  ·  зазор {reticle.Gap} px"
         };
-        ColorValue.Text = reticle.Color;
-        ColorValueSwatch.Fill = ReticleDrawing.Brush(reticle.Color);
-        OutlineValue.Text = reticle.Outline ? $"Включён  ·  {reticle.OutlineWidth} px" : "Выключен";
-        PositionValue.Text = reticle.OffsetX == 0 && reticle.OffsetY == 0
-            ? "Центр экрана"
-            : $"X {reticle.OffsetX:+0;-0;0}  /  Y {reticle.OffsetY:+0;-0;0}";
+        CanvasPosition.Text = $"X {reticle.OffsetX:+0;-0;0}    Y {reticle.OffsetY:+0;-0;0}";
 
         foreach (var slider in _sliders)
         {
             slider.Input.Value = slider.Read(reticle);
             slider.Input.IsEnabled = slider.Enabled(reticle);
-            slider.Label.Opacity = slider.Value.Opacity = slider.Input.IsEnabled ? 1 : 0.55;
+            slider.Value.IsEnabled = slider.Input.IsEnabled;
+            slider.Label.Opacity = slider.Units.Opacity = slider.Input.IsEnabled ? 1 : 0.55;
         }
 
         var ring = reticle.Shape == ReticleShape.Ring;
         _sliders[0].Label.Text = ring ? "Диаметр" : "Длина";
         AutomationProperties.SetName(_sliders[0].Input, _sliders[0].Label.Text);
+        AutomationProperties.SetName(_sliders[0].Value, $"{_sliders[0].Label.Text} — точное значение");
         DotToggle.IsEnabled = reticle.Shape != ReticleShape.Dot;
         DotToggle.Opacity = DotToggle.IsEnabled ? 1 : 0.55;
         DotToggle.IsChecked = reticle.CenterDot || reticle.Shape == ReticleShape.Dot;
@@ -213,8 +261,11 @@ public partial class MainWindow
         OutlinePalette.IsEnabled = reticle.Outline;
         for (int i = 0; i < OutlineColors.Length; i++)
             ((Button)OutlinePalette.Children[i]).Tag = OutlineColors[i] == reticle.OutlineColor ? "selected" : null;
-        HexInput.Text = reticle.Color;
-        HexInput.Tag = null;
+        SyncHex(HexInput, reticle.Color);
+        SyncHex(OutlineHex, reticle.OutlineColor);
+        SyncHex(DotHex, reticle.DotColor ?? reticle.Color);
+        OutlineHex.IsEnabled = reticle.Outline;
+        DotHex.IsEnabled = reticle.CenterDot || reticle.Shape == ReticleShape.Dot;
 
         RefreshAdvancedReticle(reticle);
         _synchronizing = false;
@@ -226,26 +277,30 @@ public partial class MainWindow
         var reticle = _settings.Reticle;
         ZoomLabel.Text = $"{_zoom}×";
         ZoomOut.IsEnabled = _zoom > 1;
-        ZoomIn.IsEnabled = _zoom < 6;
-        Preview.Refresh(reticle, (PreviewScene)Math.Max(0, SceneBox.SelectedIndex), _zoom);
+        ZoomIn.IsEnabled = _zoom < MaxCanvasZoom;
+        var scene = (PreviewScene)Math.Max(0, SceneBox.SelectedIndex);
+        GuideButton.IsEnabled = _comparison is null && scene is (PreviewScene.Grid or PreviewScene.Light);
+        Preview.Refresh(reticle, scene, _zoom, _settings.CanvasColor);
     }
 
     private void PreviewChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_synchronizing && IsInitialized)
-            RefreshPreview();
+        if (_synchronizing || !IsInitialized || SceneBox.SelectedIndex < 0)
+            return;
+
+        _settings.CanvasScene = SceneBox.SelectedIndex;
+        RefreshPreview();
+        ScheduleSave();
     }
 
     private void ZoomOutClick(object sender, RoutedEventArgs e)
     {
-        _zoom = Math.Max(1, _zoom - 1);
-        RefreshPreview();
+        SetCanvasZoom(_zoom - 1);
     }
 
     private void ZoomInClick(object sender, RoutedEventArgs e)
     {
-        _zoom = Math.Min(6, _zoom + 1);
-        RefreshPreview();
+        SetCanvasZoom(_zoom + 1);
     }
 
     private void ResetClick(object sender, RoutedEventArgs e)
@@ -282,36 +337,54 @@ public partial class MainWindow
 
     private void HexKeyDown(object sender, KeyEventArgs e)
     {
+        if (sender is not TextBox field)
+            return;
+
         if (e.Key == Key.Enter)
-        {
-            ApplyHex();
-            e.Handled = true;
-        }
+            ApplyHex(field);
         else if (e.Key == Key.Escape)
-        {
-            HexInput.Text = _settings.Reticle.Color;
-            HexInput.Tag = null;
-            Notice.Text = "";
-            e.Handled = true;
-        }
+            SyncHex(field, CurrentHex(field), force: true);
+        else
+            return;
+
+        e.Handled = true;
     }
 
-    private void HexLostFocus(object sender, KeyboardFocusChangedEventArgs e) => ApplyHex();
+    private string CurrentHex(TextBox field) =>
+        field == OutlineHex ? _settings.Reticle.OutlineColor :
+        field == DotHex ? _settings.Reticle.DotColor ?? _settings.Reticle.Color : _settings.Reticle.Color;
 
-    private void ApplyHex()
+    private void HexLostFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
-        var color = Reticle.NormalizeColor(HexInput.Text);
+        if (sender is TextBox field)
+            ApplyHex(field);
+    }
+
+    private static void SyncHex(TextBox field, string hex, bool force = false)
+    {
+        if (!force && field.IsKeyboardFocused)
+            return;
+        field.Text = hex;
+        field.Tag = null;
+    }
+
+    private void ApplyHex(TextBox field)
+    {
+        if (!field.IsEnabled || field.Text == CurrentHex(field))
+            return;
+
+        var color = Reticle.NormalizeColor(field.Text);
         if (color is null)
         {
-            HexInput.Tag = "invalid";
+            field.Tag = "invalid";
             Notice.Text = "HEX-цвет должен содержать шесть цифр или букв A–F.";
             return;
         }
 
-        HexInput.Tag = null;
-        HexInput.Text = color;
+        var reticle = _settings.Reticle;
+        SyncHex(field, color, force: true);
         Notice.Text = "";
-        SetReticle(_settings.Reticle with { Color = color });
+        SetReticle(field == OutlineHex ? reticle with { OutlineColor = color } :
+            field == DotHex ? reticle with { DotColor = color } : reticle with { Color = color });
     }
-
 }

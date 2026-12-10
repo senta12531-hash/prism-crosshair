@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Prism"
         xmlns:chrome="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="Prism Crosshair" Width="1264" Height="806" MinWidth="1010" MinHeight="650"
+        Title="Prism Crosshair" Width="1360" Height="824" MinWidth="1000" MinHeight="654" SizeChanged="StudioSizeChanged"
         WindowStyle="None" ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
         Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}"
         TextElement.Foreground="{StaticResource TextBrush}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
@@ -13,13 +13,13 @@
   </chrome:WindowChrome.WindowChrome>
 
   <Grid>
-    <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition/><RowDefinition Height="38"/></Grid.RowDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="53"/><RowDefinition/><RowDefinition Height="34"/></Grid.RowDefinitions>
 
     <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
       <Grid Margin="25,0,12,0">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
           <TextBlock Text="Prism" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="21" FontWeight="Bold"/>
-          <Image Source="/Assets/Prism.ico" Width="23" Height="23" Margin="10,0,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <Image Source="/Assets/Prism.ico" Width="24" Height="24" Margin="10,0,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" chrome:WindowChrome.IsHitTestVisibleInChrome="True">
           <Button Style="{StaticResource WindowButton}" Content="&#xE921;" Click="MinimizeClick" ToolTip="Свернуть" AutomationProperties.Name="Свернуть"/>
@@ -30,30 +30,33 @@
     </Border>
 
     <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="82"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition x:Name="NavigationColumn" Width="142"/><ColumnDefinition/></Grid.ColumnDefinitions>
       <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
-        <StackPanel Margin="8,18">
-          <Button x:Name="EditorTab" Tag="active" Click="EditorClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Редактор">
-            <StackPanel><TextBlock Text="&#xE771;" Style="{StaticResource RailGlyph}"/><TextBlock Text="Редактор" Style="{StaticResource RailLabel}"/></StackPanel>
+        <StackPanel Margin="10,18">
+          <Button x:Name="EditorTab" Tag="active" Click="EditorClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Редактор" ToolTip="Редактор">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE771;" Style="{StaticResource RailGlyph}"/><TextBlock x:Name="EditorRailLabel" Text="Редактор" Style="{StaticResource RailLabel}"/></StackPanel>
           </Button>
-          <Button x:Name="ProfilesTab" Click="ProfilesClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Профили">
-            <StackPanel><TextBlock Text="&#xE8F1;" Style="{StaticResource RailGlyph}"/><TextBlock Text="Профили" Style="{StaticResource RailLabel}"/></StackPanel>
+          <Button x:Name="ProfilesTab" Click="ProfilesClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Профили" ToolTip="Профили">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8F1;" Style="{StaticResource RailGlyph}"/><TextBlock x:Name="ProfilesRailLabel" Text="Профили" Style="{StaticResource RailLabel}"/></StackPanel>
           </Button>
-          <Button x:Name="SettingsTab" Click="SettingsClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Настройки">
-            <StackPanel><TextBlock Text="&#xE713;" Style="{StaticResource RailGlyph}"/><TextBlock Text="Настройки" Style="{StaticResource RailLabel}"/></StackPanel>
+          <Button x:Name="SettingsTab" Click="SettingsClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Настройки" ToolTip="Настройки">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource RailGlyph}"/><TextBlock x:Name="SettingsRailLabel" Text="Настройки" Style="{StaticResource RailLabel}"/></StackPanel>
           </Button>
         </StackPanel>
       </Border>
-      <Grid Grid.Column="1" Margin="23,16,23,0">
+      <Grid Grid.Column="1" Margin="21,15,21,0">
       <Grid x:Name="EditorPanel">
-        <Grid.RowDefinitions><RowDefinition Height="76"/><RowDefinition/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="75"/><RowDefinition/></Grid.RowDefinitions>
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <StackPanel VerticalAlignment="Top">
-            <TextBlock Text="Прицел" Style="{StaticResource PageHeading}"/>
+            <TextBlock Text="Редактор прицела" Style="{StaticResource PageHeading}"/>
             <TextBlock x:Name="ProfileCaption" Foreground="{StaticResource MutedBrush}" FontSize="14" Margin="2,0,0,0"/>
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,12">
+            <Button Content="Сохранить профиль" Click="SavePresetClick" Margin="0,0,8,0" MinHeight="39"/>
+            <Button Content="&#xE712;" Style="{StaticResource IconButton}" Click="OpenTransferMenu" AutomationProperties.Name="Действия с прицелом"
+                    ToolTip="Копирование, вставка, экспорт PNG" MinHeight="39" Margin="0,0,8,0"/>
             <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="7"
                     Padding="11,0" Height="36" Margin="0,0,8,0" VerticalAlignment="Center">
               <TextBlock x:Name="HeaderShortcut" FontFamily="Cascadia Mono, Consolas" VerticalAlignment="Center" FontSize="12"/>
@@ -68,10 +71,10 @@
         </Grid>
 
         <Grid Grid.Row="1">
-          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="15"/><ColumnDefinition Width="345"/></Grid.ColumnDefinitions>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="15"/><ColumnDefinition x:Name="InspectorColumn" Width="390"/></Grid.ColumnDefinitions>
           <Border Style="{StaticResource Panel}" Padding="0">
             <Grid>
-              <Grid.RowDefinitions><RowDefinition Height="49"/><RowDefinition/><RowDefinition Height="51"/><RowDefinition Height="64"/></Grid.RowDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="50"/><RowDefinition/><RowDefinition Height="51"/><RowDefinition Height="65"/></Grid.RowDefinitions>
               <DockPanel Margin="14,0">
             <Border DockPanel.Dock="Right" VerticalAlignment="Center" Padding="10,7" Style="{StaticResource StageChip}">
               <StackPanel Orientation="Horizontal">
@@ -85,12 +88,21 @@
                           AutomationProperties.Name="Отменить изменение" ToolTip="Отменить изменение · Ctrl + Z" Width="32" Margin="0,0,4,0"/>
                   <Button x:Name="RedoButton" IsEnabled="False" Content="&#xE7A6;" Style="{StaticResource IconButton}" Click="RedoClick"
                           AutomationProperties.Name="Повторить изменение" ToolTip="Повторить изменение · Ctrl + Y" Width="32"/>
+                  <Button x:Name="MoveButton" Content="Переместить" Click="MoveClick" ToolTip="Перетащить прицел мышью или сдвинуть стрелками" MinHeight="31" Margin="9,0,0,0"/>
                 </StackPanel>
               </DockPanel>
-              <local:PreviewSurface Grid.Row="1" x:Name="Preview" ClipToBounds="True" IsHitTestVisible="False"/>
+              <Grid Grid.Row="1">
+                <local:PreviewSurface x:Name="Preview" ClipToBounds="True" Focusable="True" AutomationProperties.Name="Холст прицела"
+                    MouseLeftButtonDown="CanvasDown" MouseMove="CanvasMove" MouseLeftButtonUp="CanvasUp"
+                    LostMouseCapture="CanvasCaptureLost" PreviewMouseWheel="CanvasWheel" PreviewKeyDown="CanvasKeyDown"/>
+                <Border Style="{StaticResource StageChip}" Padding="9,5" Margin="10" VerticalAlignment="Bottom" HorizontalAlignment="Left" IsHitTestVisible="False">
+                  <TextBlock x:Name="CanvasPosition" Foreground="{StaticResource MutedBrush}" FontFamily="Cascadia Mono, Consolas" FontSize="11"/>
+                </Border>
+              </Grid>
               <DockPanel Grid.Row="2" Margin="14,0" LastChildFill="False">
             <Border DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource StageChip}">
               <StackPanel Orientation="Horizontal" Margin="2">
+                <Button Style="{StaticResource IconButton}" Content="&#xE740;" Click="FitClick" AutomationProperties.Name="Вписать прицел в холст" ToolTip="Вписать прицел в холст" Width="30" MinHeight="27" BorderThickness="0" Background="Transparent"/>
                 <Button x:Name="ZoomOut" Content="−" Width="27" MinHeight="27" Padding="0" BorderThickness="0" Background="Transparent"
                         Click="ZoomOutClick" AutomationProperties.Name="Уменьшить масштаб"/>
                 <Button x:Name="ActualSizeButton" Width="38" BorderThickness="0" Background="Transparent" Padding="0" MinHeight="27" Click="ActualSizeClick"
@@ -101,11 +113,12 @@
                         Click="ZoomInClick" AutomationProperties.Name="Увеличить масштаб"/>
               </StackPanel>
             </Border>
-                <TextBlock DockPanel.Dock="Left" Text="Фон" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
-            <ComboBox x:Name="SceneBox" DockPanel.Dock="Left" VerticalAlignment="Center" Width="142" MinHeight="32" Margin="8,0,0,0"
+
+            <ComboBox x:Name="SceneBox" DockPanel.Dock="Left" VerticalAlignment="Center" Width="122" MinHeight="32"
                       Background="{StaticResource PanelBrush}" SelectionChanged="PreviewChanged" AutomationProperties.Name="Фон предпросмотра"/>
                               <Button x:Name="GuideButton" DockPanel.Dock="Left" Content="Разметка" Tag="selected" Click="GuidesClick" ToolTip="Показать или скрыть сетку и линейки" VerticalAlignment="Center" MinHeight="32" Margin="7,0,0,0"/>
                 <Button x:Name="CompareButton" DockPanel.Dock="Left" Content="До / Сейчас" IsEnabled="False" Click="CompareClick" ToolTip="Сравнить с предыдущим состоянием" VerticalAlignment="Center" MinHeight="32" Margin="6,0,0,0"/>
+                <Button DockPanel.Dock="Left" Content="&#xE790;" Style="{StaticResource IconButton}" MinHeight="31" Width="32" Margin="6,0,0,0" Click="BackgroundClick" VerticalAlignment="Center" AutomationProperties.Name="Выбрать цвет фона" ToolTip="Выбрать цвет фона"/>
               </DockPanel>
               <Border Grid.Row="3" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="13,0">
                 <DockPanel>
@@ -128,20 +141,35 @@
           <Border Grid.Column="2" Style="{StaticResource Panel}">
             <DockPanel>
               <Border DockPanel.Dock="Top" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="16,13">
-                <TextBlock Text="Параметры прицела" Style="{StaticResource SectionHeading}"/>
+                <StackPanel>
+                  <TextBlock Text="Параметры" Style="{StaticResource SectionHeading}" Margin="0,0,0,10"/>
+                  <Grid>
+                    <TextBox x:Name="InspectorSearch" MinHeight="35" Padding="32,2,37,2" TextChanged="InspectorSearchChanged"
+                             PreviewKeyDown="InspectorSearchKeyDown" AutomationProperties.Name="Поиск настройки"/>
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Margin="11,0,0,0" VerticalAlignment="Center"
+                               Foreground="{StaticResource MutedBrush}" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="InspectorPlaceholder" Text="Найти настройку" Margin="32,0,0,0" VerticalAlignment="Center"
+                               Foreground="{StaticResource MutedBrush}" IsHitTestVisible="False"/>
+                    <Button DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center" Width="32" MinHeight="25" Padding="0"
+                            BorderThickness="0" Background="Transparent" Click="FocusInspectorSearch" Content="Ctrl K" FontSize="10" ToolTip="Поиск настройки · Ctrl + K"
+                            AutomationProperties.Name="Открыть поиск настройки"/>
+                  </Grid>
+                  <UniformGrid x:Name="InspectorTabs" Rows="1" Margin="-3,10,-3,0">
+                  <Button x:Name="ShapeTool" Content="Форма" Style="{StaticResource InspectorTab}" Click="TuningClick" AutomationProperties.Name="Форма"/>
+                  <Button x:Name="SizeTool" Content="Размер" Style="{StaticResource InspectorTab}" Click="TuningClick" AutomationProperties.Name="Размер"/>
+                  <Button x:Name="ColorTool" Content="Цвет" Style="{StaticResource InspectorTab}" Click="TuningClick" AutomationProperties.Name="Цвет"/>
+                  <Button x:Name="OutlineTool" Content="Контур" Style="{StaticResource InspectorTab}" Click="TuningClick" AutomationProperties.Name="Контур"/>
+                  <Button x:Name="PositionTool" Content="Сдвиг" Style="{StaticResource InspectorTab}" Click="TuningClick" AutomationProperties.Name="Положение"/>
+                  </UniformGrid>
+                </StackPanel>
               </Border>
-              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Margin="7,6">
-          <Button x:Name="ShapeTool" Style="{StaticResource ToolButton}" Click="TuningClick" AutomationProperties.Name="Форма">
-            <DockPanel>
-              <Border Style="{StaticResource ToolIcon}"><Path Data="M0,5 L10,5 M5,0 L5,10" Stroke="{StaticResource TextBrush}"
-                      StrokeThickness="1.4" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-              <StackPanel><TextBlock Text="Форма"/><TextBlock x:Name="ShapeValue" Style="{StaticResource ToolValue}"/></StackPanel>
-            </DockPanel>
-          </Button>
+              <ScrollViewer x:Name="InspectorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="9,7">
+                  <StackPanel x:Name="InspectorResults" Visibility="Collapsed" Margin="4,4,4,0"/>
+
           <Border x:Name="ShapeDetails" Style="{StaticResource InspectorDetail}">
         <StackPanel>
-          <TextBlock Text="Вид метки" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+          <TextBlock x:Name="ShapeValue" Style="{StaticResource SectionHeading}" Margin="0,0,0,8"/>
           <UniformGrid x:Name="ShapeButtons" Columns="4" Margin="-3,0,-3,0"/>
           <CheckBox x:Name="DotToggle" Content="Центральная точка" Checked="DotChanged" Unchecked="DotChanged" Margin="0,6,0,0"/>
             <CheckBox x:Name="SquareToggle" Content="Квадратная точка" Checked="DetailChanged" Unchecked="DetailChanged"/>
@@ -149,31 +177,20 @@
             <StackPanel x:Name="AngleSliders" Margin="-7,3,-7,0"/>
         </StackPanel>
           </Border>
-          <Button x:Name="SizeTool" Style="{StaticResource ToolButton}" Click="TuningClick" AutomationProperties.Name="Размер">
-            <DockPanel>
-              <Border Style="{StaticResource ToolIcon}"><Path Data="M4,0 L0,4 4,8 M0,4 L13,4 M9,0 L13,4 9,8" Stroke="{StaticResource TextBrush}"
-                      StrokeThickness="1.4" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-              <StackPanel><TextBlock Text="Размер"/><TextBlock x:Name="SizeValue" Style="{StaticResource ToolValue}"/></StackPanel>
-            </DockPanel>
-          </Button>
+
           <Border x:Name="SizeDetails" Style="{StaticResource InspectorDetail}">
         <StackPanel>
           <DockPanel Margin="0,0,0,4">
-            <Button DockPanel.Dock="Right" Content="Сбросить" Click="ResetClick" MinHeight="26"
+            <Button DockPanel.Dock="Right" Content="Сбросить прицел" AutomationProperties.Name="Сбросить" Click="ResetClick" MinHeight="26"
                     Padding="7,0" Background="Transparent" Foreground="{StaticResource MutedBrush}"/>
-            <TextBlock Text="Геометрия" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="SizeValue" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
           </DockPanel>
           <StackPanel x:Name="GeometrySliders" Margin="-7,0"/>
             <CheckBox x:Name="VerticalToggle" Content="Своя длина вертикальных лучей" Checked="DetailChanged" Unchecked="DetailChanged"/>
             <StackPanel x:Name="VerticalSliders" Margin="-7,0"/>
         </StackPanel>
           </Border>
-          <Button x:Name="ColorTool" Style="{StaticResource ToolButton}" Click="TuningClick" AutomationProperties.Name="Цвет">
-            <DockPanel>
-              <Border Style="{StaticResource ToolIcon}"><Ellipse x:Name="ColorValueSwatch" Width="11" Height="11" VerticalAlignment="Center"/></Border>
-              <StackPanel><TextBlock Text="Цвет"/><TextBlock x:Name="ColorValue" Style="{StaticResource ToolValue}" FontFamily="Consolas"/></StackPanel>
-            </DockPanel>
-          </Button>
+
           <Border x:Name="ColorDetails" Style="{StaticResource InspectorDetail}">
         <StackPanel>
           <DockPanel Margin="0,0,0,10">
@@ -184,37 +201,31 @@
           </DockPanel>
           <UniformGrid x:Name="Palette" Rows="1" Margin="-2,0"/>
           <StackPanel x:Name="ColorControls" Margin="-7,8,-7,0"/>
+          <DockPanel Margin="0,9,0,0">
+            <TextBox x:Name="DotHex" DockPanel.Dock="Right" Width="88" MinHeight="29" MaxLength="7" KeyDown="HexKeyDown" LostKeyboardFocus="HexLostFocus"
+                     AutomationProperties.Name="HEX цвета точки"/>
+            <TextBlock Text="HEX точки" VerticalAlignment="Center" Style="{StaticResource Caption}"/>
+          </DockPanel>
         </StackPanel>
           </Border>
-          <Button x:Name="OutlineTool" Style="{StaticResource ToolButton}" Click="TuningClick" AutomationProperties.Name="Контур">
-            <DockPanel>
-              <Border Style="{StaticResource ToolIcon}"><Ellipse Width="11" Height="11" Stroke="{StaticResource TextBrush}"
-                      StrokeThickness="1.7" VerticalAlignment="Center"/></Border>
-              <StackPanel><TextBlock Text="Контур"/><TextBlock x:Name="OutlineValue" Style="{StaticResource ToolValue}"/></StackPanel>
-            </DockPanel>
-          </Button>
+
           <Border x:Name="OutlineDetails" Style="{StaticResource InspectorDetail}">
         <StackPanel>
           <TextBlock Text="Обводка" Style="{StaticResource Caption}"/>
           <CheckBox x:Name="OutlineToggle" Content="Показывать контур" Checked="OutlineChanged" Unchecked="OutlineChanged" Margin="0,4,0,0"/>
           <StackPanel x:Name="OutlineSliders" Margin="-7,0"/>
-            <TextBlock Text="Цвет контура" Style="{StaticResource Caption}" Margin="0,6,0,5"/>
+            <TextBlock Text="Цвет контура" Style="{StaticResource Caption}" Margin="0,9,0,5"/>
+            <TextBox x:Name="OutlineHex" MinHeight="30" MaxLength="7" KeyDown="HexKeyDown" LostKeyboardFocus="HexLostFocus"
+                     AutomationProperties.Name="HEX цвета контура" Margin="0,0,0,7"/>
             <UniformGrid x:Name="OutlinePalette" Rows="1"/>
         </StackPanel>
           </Border>
-          <Button x:Name="PositionTool" Style="{StaticResource ToolButton}" Click="TuningClick" AutomationProperties.Name="Положение">
-            <DockPanel>
-              <Border Style="{StaticResource ToolIcon}">
-                <Grid><Ellipse Width="12" Height="12" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2"/>
-                  <Ellipse Width="4" Height="4" Fill="{StaticResource TextBrush}"/></Grid>
-              </Border>
-              <StackPanel><TextBlock Text="Положение"/><TextBlock x:Name="PositionValue" Style="{StaticResource ToolValue}"/></StackPanel>
-            </DockPanel>
-          </Button>
+
           <Border x:Name="PositionDetails" Style="{StaticResource InspectorDetail}">
         <StackPanel>
           <TextBlock Text="Смещение от центра" Style="{StaticResource Caption}" Margin="0,0,0,4"/>
           <StackPanel x:Name="OffsetSliders" Margin="-7,0"/>
+            <Button Content="Вернуть в центр" Click="CenterClick" Margin="0,9,0,0" HorizontalAlignment="Left"/>
         </StackPanel>
           </Border>
                 </StackPanel>
@@ -284,7 +295,7 @@
       </Grid>
     </Grid>
 
-    <DockPanel Grid.Row="2" Margin="102,0,23,0" LastChildFill="True">
+    <DockPanel Grid.Row="2" Margin="163,0,22,0" LastChildFill="True">
       <Button x:Name="UpdateAvailable" DockPanel.Dock="Right" Visibility="Collapsed" Click="OpenReleaseClick" VerticalAlignment="Center"
               MinHeight="28" Margin="8,0,0,0" Tag="primary"/>
       <TextBlock x:Name="FooterVersion" DockPanel.Dock="Right" Style="{StaticResource Caption}" FontFamily="Cascadia Mono, Consolas" VerticalAlignment="Center"/>
