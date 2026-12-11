@@ -33,7 +33,7 @@ public partial class MainWindow
         CatPreset
     };
 
-    private enum ProfileFilter { All, BuiltIn, Custom, Favorites }
+    private enum ProfileFilter { All, BuiltIn, Custom, Favorites, Recent }
     private sealed record ProfileFile(int Version, Preset Preset);
 
     private readonly List<(Button Button, Preset Preset)> _presetButtons = new();
@@ -59,6 +59,9 @@ public partial class MainWindow
         DockPanel.SetDock(actions, Dock.Right);
         var importButton = new Button { Content = "Импортировать JSON", MinHeight = 38, Margin = new Thickness(0, 0, 8, 0) };
         importButton.Click += (_, _) => ImportProfile();
+        var backup = new Button { Content = "Резервная копия", MinHeight = 38, Margin = new Thickness(0, 0, 8, 0) };
+        backup.Click += (_, _) => LibraryMenu(backup);
+        actions.Children.Add(backup);
         var saveButton = new Button { Content = "Сохранить текущий прицел", Tag = "primary", MinHeight = 38 };
         saveButton.Click += SavePresetClick;
         actions.Children.Add(importButton);
@@ -69,23 +72,45 @@ public partial class MainWindow
         heading.Children.Add(ProfileText("Готовые и сохранённые прицелы", 14, "MutedBrush"));
         header.Children.Add(heading);
         ProfilesHost.Children.Add(header);
+        ProfilesHost.AllowDrop = true;
+        ProfilesHost.Background = Brushes.Transparent;
+        ProfilesHost.PreviewDragOver += ProfileDragOver;
+        ProfilesHost.PreviewDrop += ProfileDrop;
 
         var filters = new DockPanel { Margin = new Thickness(11) };
         var sort = new ComboBox
         {
-            ItemsSource = new[] { "По умолчанию", "Название: А–Я", "Название: Я–А", "Избранные сначала" },
+            ItemsSource = new[] { "По умолчанию", "Название: А–Я", "Название: Я–А", "Избранные сначала", "По форме" },
             SelectedIndex = 0, MinWidth = 158, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0)
         };
         _profileSort = sort;
         AutomationProperties.SetName(sort, "Сортировка профилей");
         DockPanel.SetDock(sort, Dock.Right);
         filters.Children.Add(sort);
+        var view = new Button { MinHeight = 36, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(view, "Вид списка профилей");
+        void UpdateViewLabel()
+        {
+            view.Content = _settings.ProfileListView ? "Сетка" : "Список";
+            view.ToolTip = _settings.ProfileListView ? "Переключить на сетку" : "Переключить на список";
+        }
+        UpdateViewLabel();
+        view.Click += (_, _) =>
+        {
+            _settings.ProfileListView = !_settings.ProfileListView;
+            UpdateViewLabel();
+            UpdateProfileWidth(_profileScroll.ActualWidth);
+            BuildPresetCards();
+            ScheduleSave();
+        };
+        DockPanel.SetDock(view, Dock.Right);
+        filters.Children.Add(view);
 
         var categories = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 14, 0) };
         (string Title, ProfileFilter Filter)[] filterOptions =
         {
             ("Все", ProfileFilter.All), ("Встроенные", ProfileFilter.BuiltIn),
-            ("Мои", ProfileFilter.Custom), ("Избранное", ProfileFilter.Favorites)
+            ("Мои", ProfileFilter.Custom), ("Избранное", ProfileFilter.Favorites), ("Недавние", ProfileFilter.Recent)
         };
         foreach (var (title, filter) in filterOptions)
         {
@@ -137,10 +162,7 @@ public partial class MainWindow
             if (!e.WidthChanged)
                 return;
 
-            var scrollbarGutter = Math.Max(SystemParameters.VerticalScrollBarWidth, 12) + 8;
-            var available = Math.Max(1, e.NewSize.Width - scrollbarGutter);
-            int columns = Math.Clamp((int)(available / 265), 1, 5);
-            _profileCards.ItemWidth = Math.Floor(available / columns);
+            UpdateProfileWidth(e.NewSize.Width);
         };
         Grid.SetRow(_profileScroll, 3);
         ProfilesHost.Children.Add(_profileScroll);
@@ -164,6 +186,15 @@ public partial class MainWindow
         SetProfileFilter(ProfileFilter.All);
     }
 
+    private void UpdateProfileWidth(double width)
+    {
+        if (width <= 0)
+            return;
+        var available = Math.Max(1, width - Math.Max(SystemParameters.VerticalScrollBarWidth, 12) - 8);
+        int columns = _settings.ProfileListView ? 1 : Math.Clamp((int)(available / 265), 1, 5);
+        _profileCards.ItemWidth = Math.Floor(available / columns);
+    }
+
     private void SetProfileFilter(ProfileFilter filter)
     {
         _profileFilter = filter;
@@ -185,6 +216,7 @@ public partial class MainWindow
             ProfileFilter.BuiltIn => BuiltIns,
             ProfileFilter.Custom => _settings.Presets,
             ProfileFilter.Favorites => GetFavoritePresets(),
+            ProfileFilter.Recent => RecentProfiles(),
             _ => BuiltIns.Concat(_settings.Presets)
         };
         string search = _profileSearch.Text.Trim();
@@ -198,6 +230,7 @@ public partial class MainWindow
             1 => profiles.OrderBy(profile => profile.Name, StringComparer.Create(CultureInfo.GetCultureInfo("ru"), true)),
             2 => profiles.OrderByDescending(profile => profile.Name, StringComparer.Create(CultureInfo.GetCultureInfo("ru"), true)),
             3 => profiles.OrderByDescending(IsFavorite),
+            4 => profiles.OrderBy(profile => ProfileShape(profile), StringComparer.Create(CultureInfo.GetCultureInfo("ru"), true)),
             _ => profiles
         };
         foreach (var profile in profiles)
@@ -209,6 +242,7 @@ public partial class MainWindow
         {
             ProfileFilter.Favorites => "Нажмите на звезду в карточке, чтобы добавить профиль в избранное.",
             ProfileFilter.Custom => "Сохраните текущий прицел или импортируйте профиль.",
+            ProfileFilter.Recent => "Загрузите профиль, чтобы он появился в недавних.",
             _ => "Профилей пока нет."
         };
         RefreshProfileSelection(_settings.Reticle);
@@ -219,8 +253,17 @@ public partial class MainWindow
         bool custom = !BuiltIns.Any(profile => ReferenceEquals(profile, preset));
         var card = new Grid { Margin = new Thickness(0, 0, 12, 14) };
         var tile = new Grid();
-        tile.RowDefinitions.Add(new RowDefinition { Height = new GridLength(135) });
-        tile.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        if (_settings.ProfileListView)
+        {
+            tile.Height = 66;
+            tile.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(100) });
+            tile.ColumnDefinitions.Add(new ColumnDefinition());
+        }
+        else
+        {
+            tile.RowDefinitions.Add(new RowDefinition { Height = new GridLength(135) });
+            tile.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
         var preview = new ProfileThumbnail(preset.Reticle);
         tile.Children.Add(preview);
         var details = new StackPanel { Margin = new Thickness(14, 11, 14, 13) };
@@ -231,7 +274,14 @@ public partial class MainWindow
         description.Margin = new Thickness(0, 4, 0, 0);
         description.IsHitTestVisible = false;
         details.Children.Add(description);
-        Grid.SetRow(details, 1);
+        if (_settings.ProfileListView)
+        {
+            Grid.SetColumn(details, 1);
+            details.VerticalAlignment = VerticalAlignment.Center;
+            details.Margin = new Thickness(14, 0, 88, 0);
+        }
+        else
+            Grid.SetRow(details, 1);
         tile.Children.Add(details);
 
         var load = new Button { Content = tile, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(3) };
@@ -243,7 +293,8 @@ public partial class MainWindow
         var tileActions = new StackPanel
         {
             Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 10, 10, 0)
+            VerticalAlignment = _settings.ProfileListView ? VerticalAlignment.Center : VerticalAlignment.Top,
+            Margin = _settings.ProfileListView ? new Thickness(0, 0, 10, 0) : new Thickness(0, 10, 10, 0)
         };
         var favorite = ProfileIconButton(IsFavorite(preset) ? "★" : "☆",
             (IsFavorite(preset) ? "Убрать из избранного: " : "В избранное: ") + preset.Name);
@@ -321,7 +372,10 @@ public partial class MainWindow
     private void ApplyPreset(Preset preset, bool navigateToEditor = true)
     {
         _activePresetName = preset.Name;
+        RememberProfile(preset);
         SetReticle(preset.Reticle);
+        if (_profileFilter == ProfileFilter.Recent)
+            BuildPresetCards();
         if (navigateToEditor)
         {
             ShowPage(EditorPanel, EditorTab);
@@ -381,6 +435,9 @@ public partial class MainWindow
         _settings.Presets[index] = renamed;
         if (_settings.FavoriteProfileNames.RemoveAll(item => ProfileNamesEqual(item, preset.Name)) > 0)
             _settings.FavoriteProfileNames.Add(name);
+        for (int i = 0; i < _settings.RecentProfileNames.Count; i++)
+            if (ProfileNamesEqual(_settings.RecentProfileNames[i], preset.Name))
+                _settings.RecentProfileNames[i] = name;
         if (_activePresetName == preset.Name)
             _activePresetName = name;
         _profileSearch.Clear();
@@ -406,6 +463,7 @@ public partial class MainWindow
             return;
 
         _settings.FavoriteProfileNames.RemoveAll(name => ProfileNamesEqual(name, preset.Name));
+        _settings.RecentProfileNames.RemoveAll(name => ProfileNamesEqual(name, preset.Name));
         if (_activePresetName == preset.Name)
             _activePresetName = null;
         RefreshProfiles($"Профиль «{preset.Name}» удалён.");
@@ -501,32 +559,9 @@ public partial class MainWindow
 
     private void ImportProfile()
     {
-        var open = new OpenFileDialog { Title = "Импорт профиля Prism", Filter = ProfileFileFilter, CheckFileExists = true };
-        if (open.ShowDialog(this) != true)
-            return;
-
-        try
-        {
-            using var file = new FileStream(open.FileName, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (file.Length > MaximumProfileFileSize)
-                throw new JsonException();
-            var data = JsonSerializer.Deserialize<ProfileFile>(file);
-            if (data is not { Version: ProfileFileVersion, Preset.Reticle: not null } ||
-                string.IsNullOrWhiteSpace(data.Preset.Name))
-                throw new JsonException();
-
-            var preset = data.Preset with
-            {
-                Name = UniqueProfileName(data.Preset.Name),
-                Description = "Импортированный прицел",
-                Reticle = data.Preset.Reticle.Normalize()
-            };
-            AddCustomProfile(preset, $"Профиль «{preset.Name}» импортирован.");
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
-        {
-            Notice.Text = "Импортируйте JSON, экспортированный из Prism.";
-        }
+        var open = new OpenFileDialog { Title = "Импорт профилей Prism", Filter = ProfileFileFilter, CheckFileExists = true, Multiselect = true };
+        if (open.ShowDialog(this) == true)
+            ImportProfileFiles(open.FileNames);
     }
 
     private void ExportProfile(Preset preset)

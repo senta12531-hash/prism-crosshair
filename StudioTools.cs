@@ -26,6 +26,7 @@ public partial class MainWindow
     private Point _canvasStart;
     private int _canvasStartX;
     private int _canvasStartY;
+    private bool? _canvasLockHorizontal;
 
     private sealed record InspectorItem(Button Tab, Control Target, Func<string> Name);
     private sealed record ColorDialogOwner(IntPtr Handle) : Forms.IWin32Window;
@@ -165,7 +166,7 @@ public partial class MainWindow
             _comparison = null;
             UpdateDisplayOptions();
             Preview.Focus();
-            Notice.Text = "Перетащи прицел на холсте. Стрелки сдвигают на 1 px, Shift + стрелки — на 10 px.";
+            Notice.Text = "При перетаскивании Shift привязывает к 5 px, Ctrl удерживает выбранную ось.";
         }
     }
 
@@ -186,6 +187,7 @@ public partial class MainWindow
         _canvasStart = e.GetPosition(Preview);
         _canvasStartX = _settings.Reticle.OffsetX;
         _canvasStartY = _settings.Reticle.OffsetY;
+        _canvasLockHorizontal = null;
         e.Handled = true;
     }
 
@@ -196,8 +198,22 @@ public partial class MainWindow
 
         var delta = e.GetPosition(Preview) - _canvasStart;
         var dpi = VisualTreeHelper.GetDpi(Preview);
-        SetPosition(_canvasStartX + (int)Math.Round(delta.X * dpi.DpiScaleX / _zoom),
-            _canvasStartY + (int)Math.Round(delta.Y * dpi.DpiScaleY / _zoom));
+        int dx = (int)Math.Round(delta.X * dpi.DpiScaleX / _zoom);
+        int dy = (int)Math.Round(delta.Y * dpi.DpiScaleY / _zoom);
+        if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+            _canvasLockHorizontal = null;
+        else if (dx != 0 || dy != 0)
+            _canvasLockHorizontal ??= Math.Abs(dx) >= Math.Abs(dy);
+        bool lockY = _canvasLockHorizontal == true;
+        bool lockX = _canvasLockHorizontal == false;
+        int x = lockX ? _canvasStartX : _canvasStartX + dx;
+        int y = lockY ? _canvasStartY : _canvasStartY + dy;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            if (!lockX) x = 5 * (int)Math.Round(x / 5.0);
+            if (!lockY) y = 5 * (int)Math.Round(y / 5.0);
+        }
+        SetPosition(x, y);
     }
 
     private void CanvasUp(object sender, MouseButtonEventArgs e)
@@ -220,6 +236,16 @@ public partial class MainWindow
                 CopyReticle();
             else
                 PasteReticle();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key is Key.Add or Key.OemPlus or Key.Subtract or Key.OemMinus or Key.Home)
+        {
+            if (e.Key == Key.Home)
+                FitClick(sender, e);
+            else
+                SetCanvasZoom(_zoom + (e.Key is Key.Add or Key.OemPlus ? 1 : -1));
             e.Handled = true;
             return;
         }
@@ -316,6 +342,10 @@ public partial class MainWindow
         menu.Items.Add(copy);
         menu.Items.Add(paste);
         menu.Items.Add(png);
+        AddAction(menu, "Экспорт PNG в 2×…", () => ExportReticlePng(2));
+        AddAction(menu, "Экспорт PNG в 4×…", () => ExportReticlePng(4));
+        AddAction(menu, "Экспорт PNG в 8×…", () => ExportReticlePng(8));
+        AddAction(menu, "Копировать изображение PNG", CopyReticlePng);
         menu.IsOpen = true;
     }
 
@@ -354,7 +384,7 @@ public partial class MainWindow
         }
     }
 
-    private void ExportReticlePng()
+    private void ExportReticlePng(int scale = 1)
     {
         var drawing = DrawReticleImage(_settings.Reticle);
         var bounds = drawing.Bounds;
@@ -374,30 +404,70 @@ public partial class MainWindow
         if (save.ShowDialog(this) != true)
             return;
 
-        int halfWidth = (int)Math.Ceiling(Math.Max(Math.Abs(bounds.Left), Math.Abs(bounds.Right))) + 2;
-        int halfHeight = (int)Math.Ceiling(Math.Max(Math.Abs(bounds.Top), Math.Abs(bounds.Bottom))) + 2;
-        var visual = new DrawingVisual();
-        using (var context = visual.RenderOpen())
-        {
-            context.PushTransform(new TranslateTransform(halfWidth, halfHeight));
-            context.DrawDrawing(drawing);
-            context.Pop();
-        }
-
         try
         {
-            var bitmap = new RenderTargetBitmap(halfWidth * 2, halfHeight * 2, 96, 96, PixelFormats.Pbgra32);
-            bitmap.Render(visual);
-            var encoder = new PngBitmapEncoder();
-            encoder.Frames.Add(BitmapFrame.Create(bitmap));
             using var file = File.Create(save.FileName);
-            encoder.Save(file);
+            EncodeReticle(RenderReticleBitmap(drawing, scale), file);
             Notice.Text = "PNG с прозрачным фоном сохранён.";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Notice.Text = "Не удалось сохранить PNG.";
         }
+    }
+
+    private void CopyReticlePng()
+    {
+        var drawing = DrawReticleImage(_settings.Reticle);
+        if (drawing.Bounds.IsEmpty)
+        {
+            Notice.Text = "Покажи хотя бы один элемент прицела.";
+            return;
+        }
+
+        try
+        {
+            var bitmap = RenderReticleBitmap(drawing, 1);
+            using var png = new MemoryStream();
+            EncodeReticle(bitmap, png);
+            png.Position = 0;
+            var data = new DataObject();
+            data.SetImage(bitmap);
+            data.SetData("PNG", png);
+            Clipboard.SetDataObject(data, copy: true);
+            Notice.Text = "Изображение прицела скопировано.";
+        }
+        catch (ExternalException)
+        {
+            Notice.Text = "Не удалось записать изображение в буфер обмена.";
+        }
+    }
+
+    private static void EncodeReticle(BitmapSource bitmap, Stream stream)
+    {
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        encoder.Save(stream);
+    }
+
+    private static BitmapSource RenderReticleBitmap(DrawingGroup drawing, int scale)
+    {
+        var bounds = drawing.Bounds;
+        int width = ((int)Math.Ceiling(Math.Max(Math.Abs(bounds.Left), Math.Abs(bounds.Right))) + 2) * scale;
+        int height = ((int)Math.Ceiling(Math.Max(Math.Abs(bounds.Top), Math.Abs(bounds.Bottom))) + 2) * scale;
+        var visual = new DrawingVisual();
+        using (var context = visual.RenderOpen())
+        {
+            context.PushTransform(new TranslateTransform(width, height));
+            context.PushTransform(new ScaleTransform(scale, scale));
+            context.DrawDrawing(drawing);
+            context.Pop();
+            context.Pop();
+        }
+
+        var bitmap = new RenderTargetBitmap(width * 2, height * 2, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        return bitmap;
     }
 
     private static DrawingGroup DrawReticleImage(Reticle reticle)

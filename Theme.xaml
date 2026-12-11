@@ -350,6 +350,25 @@
       </ControlTemplate></Setter.Value>
     </Setter>
   </Style>
+  <Style x:Key="CommandResult" TargetType="ListBoxItem">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border x:Name="ResultFace" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                CornerRadius="7" Margin="3,2" Padding="10,7">
+          <ContentPresenter/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ResultFace" Property="Background" Value="{StaticResource HoverBrush}"/></Trigger>
+          <Trigger Property="IsSelected" Value="True">
+            <Setter TargetName="ResultFace" Property="Background" Value="{StaticResource AccentDarkBrush}"/>
+            <Setter TargetName="ResultFace" Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+          </Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ResultFace" Property="BorderBrush" Value="{StaticResource FocusBrush}"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
   <Style TargetType="ScrollBar">
     <Style.Triggers>
       <Trigger Property="Orientation" Value="Vertical">

@@ -37,6 +37,9 @@ internal static class ReticleDrawing
                 var dot = DotGeometry(reticle, reticle.DotSize / 2.0);
                 var outside = DotGeometry(reticle, reticle.DotSize / 2.0 + reticle.OutlineWidth);
                 dc.DrawGeometry(outline, null, new CombinedGeometry(GeometryCombineMode.Exclude, outside, dot));
+                var innerRadius = DotInnerRadius(reticle);
+                if (innerRadius > 0)
+                    dc.DrawGeometry(outline, null, DotBand(reticle, innerRadius, Math.Max(0, innerRadius - reticle.OutlineWidth)));
                 dc.Pop();
             }
             dc.Pop();
@@ -47,7 +50,7 @@ internal static class ReticleDrawing
         {
             dc.PushOpacity(reticle.DotOpacity / 100.0);
             var dotFill = reticle.DotColor is { } dotColor ? Brush(dotColor) : fill;
-            dc.DrawGeometry(dotFill, null, DotGeometry(reticle, reticle.DotSize / 2.0));
+            dc.DrawGeometry(dotFill, null, DotBand(reticle, reticle.DotSize / 2.0, DotInnerRadius(reticle)));
             dc.Pop();
         }
 
@@ -59,11 +62,7 @@ internal static class ReticleDrawing
     private static void DrawBody(DrawingContext dc, Reticle r, Brush fill, double padding)
     {
         if (r.Shape == ReticleShape.Ring)
-        {
-            var pen = new Pen(fill, r.Thickness + padding * 2);
-            double radius = Math.Max(2, r.Length / 2.0);
-            dc.DrawEllipse(null, pen, new Point(), radius, radius);
-        }
+            DrawRing(dc, r, fill, padding);
 
         if (r.Shape is ReticleShape.Cross or ReticleShape.TShape or ReticleShape.Diagonal)
         {
@@ -78,10 +77,22 @@ internal static class ReticleDrawing
                 var vertical = side % 2 == 1;
                 int length = vertical ? r.VerticalLength ?? r.Length : r.Length;
                 int gap = vertical ? r.VerticalGap ?? r.Gap : r.Gap;
-                var arm = new Rect(gap - padding, -halfWidth, length + padding * 2, halfWidth * 2);
                 double radius = r.RoundedEnds ? halfWidth : 0;
                 dc.PushTransform(new RotateTransform(r.Rotation + diagonal + 90 * side));
-                dc.DrawRoundedRectangle(fill, null, arm, radius, radius);
+                if (r.DashedArms)
+                {
+                    for (int start = 0; start < length; start += r.DashLength + r.DashSpace)
+                    {
+                        var segment = new Rect(gap + start - padding, -halfWidth,
+                            Math.Min(length - start, r.DashLength) + padding * 2, halfWidth * 2);
+                        dc.DrawRoundedRectangle(fill, null, segment, radius, radius);
+                    }
+                }
+                else
+                {
+                    var arm = new Rect(gap - padding, -halfWidth, length + padding * 2, halfWidth * 2);
+                    dc.DrawRoundedRectangle(fill, null, arm, radius, radius);
+                }
                 dc.Pop();
             }
         }
@@ -114,6 +125,43 @@ internal static class ReticleDrawing
             }
             dc.Pop();
         }
+    }
+
+    private static void DrawRing(DrawingContext dc, Reticle reticle, Brush fill, double padding)
+    {
+        var cap = reticle.RoundedEnds ? PenLineCap.Round : PenLineCap.Flat;
+        var pen = new Pen(fill, reticle.Thickness + padding * 2) { StartLineCap = cap, EndLineCap = cap };
+        double x = Math.Max(2, reticle.Length / 2.0);
+        double y = x * reticle.RingHeight / 100.0;
+        dc.PushTransform(new RotateTransform(reticle.Rotation));
+        if (reticle.RingSweep == 360)
+            dc.DrawEllipse(null, pen, new Point(), x, y);
+        else
+        {
+            double halfArc = reticle.RingSweep * Math.PI / 360.0;
+            double endpointX = Math.Sin(halfArc) * x;
+            double endpointY = -Math.Cos(halfArc) * y;
+            var geometry = new StreamGeometry();
+            using (var points = geometry.Open())
+            {
+                points.BeginFigure(new Point(-endpointX, endpointY), false, false);
+                points.ArcTo(new Point(endpointX, endpointY), new Size(x, y), 0,
+                    reticle.RingSweep > 180, SweepDirection.Clockwise, true, true);
+            }
+            dc.DrawGeometry(null, pen, geometry);
+        }
+        dc.Pop();
+    }
+
+    private static double DotInnerRadius(Reticle reticle) =>
+        reticle.HollowDot ? Math.Max(0, reticle.DotSize / 2.0 - reticle.DotStroke) : 0;
+
+    private static Geometry DotBand(Reticle reticle, double radius, double inner)
+    {
+        var outer = DotGeometry(reticle, radius);
+        return inner > 0
+            ? new CombinedGeometry(GeometryCombineMode.Exclude, outer, DotGeometry(reticle, inner))
+            : outer;
     }
 
     private static void DrawCat(DrawingContext dc, Pen pen, Reticle reticle)

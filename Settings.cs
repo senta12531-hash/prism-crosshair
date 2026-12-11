@@ -30,8 +30,15 @@ public sealed record Reticle
     public int Length { get; init; } = 9;
     public int? VerticalLength { get; init; }
     public int Rotation { get; init; }
+    public int RingHeight { get; init; } = 100;
+    public int RingSweep { get; init; } = 360;
+    public bool DashedArms { get; init; }
+    public int DashLength { get; init; } = 3;
+    public int DashSpace { get; init; } = 3;
     public bool RoundedEnds { get; init; }
     public bool SquareDot { get; init; }
+    public bool HollowDot { get; init; }
+    public int DotStroke { get; init; } = 1;
     public string OutlineColor { get; init; } = "#000000";
     public int OutlineOpacity { get; init; } = 100;
     public int Gap { get; init; } = 5;
@@ -55,6 +62,11 @@ public sealed record Reticle
         Length = Math.Clamp(Length, 1, 36),
         VerticalLength = VerticalLength is int length ? Math.Clamp(length, 1, 36) : null,
         Rotation = Math.Clamp(Rotation, -180, 180),
+        RingHeight = Math.Clamp(RingHeight, 40, 160),
+        RingSweep = Math.Clamp(RingSweep, 30, 360),
+        DashLength = Math.Clamp(DashLength, 1, 16),
+        DashSpace = Math.Clamp(DashSpace, 1, 12),
+        DotStroke = Math.Clamp(DotStroke, 1, 6),
         OutlineColor = NormalizeColor(OutlineColor) ?? "#000000",
         OutlineOpacity = Math.Clamp(OutlineOpacity, 0, 100),
         Gap = Math.Clamp(Gap, 0, 24),
@@ -88,6 +100,9 @@ public sealed class Settings
     public Reticle Reticle { get; set; } = new();
     public List<Preset> Presets { get; set; } = new();
     public List<string> FavoriteProfileNames { get; set; } = new();
+    public List<string> RecentProfileNames { get; set; } = new();
+    public bool ProfileListView { get; set; }
+    public Reticle? Checkpoint { get; set; }
     public bool OverlayEnabled { get; set; }
     public PlacementMode Placement { get; set; }
     public string? MonitorDevice { get; set; }
@@ -119,6 +134,9 @@ public sealed class Settings
                 .Select(preset => preset with { Reticle = preset.Reticle.Normalize() }).ToList();
             settings.FavoriteProfileNames = (settings.FavoriteProfileNames ?? new())
                 .Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            settings.RecentProfileNames = (settings.RecentProfileNames ?? new())
+                .Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase).Take(12).ToList();
+            settings.Checkpoint = settings.Checkpoint?.Normalize();
             if (!Enum.IsDefined(settings.Placement))
                 settings.Placement = PlacementMode.ActiveMonitor;
             if (!Enum.IsDefined(settings.OverlayAtStartup))

@@ -68,10 +68,11 @@ public partial class MainWindow
         AddSlider(OffsetSliders, "По X", -100, 100, " px", r => r.OffsetX, (r, v) => r with { OffsetX = v });
         AddSlider(OffsetSliders, "По Y", -100, 100, " px", r => r.OffsetY, (r, v) => r with { OffsetY = v });
 
-        AddSlider(AngleSliders, "Поворот", -180, 180, "°", r => r.Rotation, (r, v) => r with { Rotation = v }, SupportsAngles);
+        AddSlider(AngleSliders, "Поворот", -180, 180, "°", r => r.Rotation, (r, v) => r with { Rotation = v }, r => r.Shape != ReticleShape.Dot);
         AddSlider(VerticalSliders, "Длина по вертикали", 1, 36, " px", r => r.VerticalLength ?? r.Length,
             (r, v) => r with { VerticalLength = v }, r => SupportsArms(r) && r.VerticalLength.HasValue);
         ConfigureAdvancedReticle();
+        ConfigureReticleOptions();
 
         ConfigureProfiles();
         ConfigureInspector();
@@ -248,7 +249,7 @@ public partial class MainWindow
         SquareToggle.IsChecked = reticle.SquareDot;
         SquareToggle.IsEnabled = reticle.CenterDot || reticle.Shape == ReticleShape.Dot;
         RoundToggle.IsChecked = reticle.RoundedEnds;
-        RoundToggle.IsEnabled = SupportsAngles(reticle);
+        RoundToggle.IsEnabled = reticle.Shape != ReticleShape.Dot;
         VerticalToggle.IsEnabled = SupportsArms(reticle);
         VerticalToggle.IsChecked = reticle.VerticalLength.HasValue;
         VerticalSliders.Visibility = SupportsArms(reticle) && reticle.VerticalLength.HasValue ? Visibility.Visible : Visibility.Collapsed;
@@ -262,6 +263,7 @@ public partial class MainWindow
         DotHex.IsEnabled = reticle.CenterDot || reticle.Shape == ReticleShape.Dot;
 
         RefreshAdvancedReticle(reticle);
+        RefreshReticleOptions(reticle);
         _synchronizing = false;
         RefreshPreview();
     }

@@ -35,6 +35,7 @@
           </StackPanel>
         </Border>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" chrome:WindowChrome.IsHitTestVisibleInChrome="True">
+          <Button Style="{StaticResource WindowButton}" Content="&#xE721;" Click="CommandPaletteClick" ToolTip="Поиск команд · Ctrl + P" AutomationProperties.Name="Палитра команд" Margin="0,0,10,0"/>
           <Button Style="{StaticResource WindowButton}" Content="&#xE921;" Click="MinimizeClick" ToolTip="Свернуть" AutomationProperties.Name="Свернуть"/>
           <Button x:Name="MaximizeButton" Style="{StaticResource WindowButton}" Content="&#xE922;" Click="MaximizeClick" ToolTip="Развернуть" AutomationProperties.Name="Развернуть"/>
           <Button Style="{StaticResource WindowButton}" Content="&#xE8BB;" Click="CloseClick" ToolTip="Закрыть Prism" AutomationProperties.Name="Закрыть Prism"/>
@@ -88,6 +89,8 @@
                   <Button x:Name="RedoButton" IsEnabled="False" Content="&#xE7A6;" Style="{StaticResource IconButton}" Click="RedoClick"
                           AutomationProperties.Name="Повторить изменение" ToolTip="Повторить изменение · Ctrl + Y" Width="32"/>
                   <Button x:Name="MoveButton" Content="Переместить" Click="MoveClick" ToolTip="Перетащить прицел мышью или сдвинуть стрелками" MinHeight="31" Margin="9,0,0,0"/>
+                  <Button x:Name="CheckpointButton" Style="{StaticResource IconButton}" Content="&#xE734;" Click="CheckpointMenuClick"
+                          ToolTip="Контрольный снимок" AutomationProperties.Name="Контрольный снимок" Width="32" Margin="5,0,0,0"/>
                 </StackPanel>
               </DockPanel>
               <Grid Grid.Row="1" Margin="11,0,11,0">

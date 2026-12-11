@@ -36,6 +36,7 @@ public partial class MainWindow
         _workspaceInitialized = true;
         TipText.Text = Tips[0];
         RefreshWorkspaceButtons();
+        UpdateCheckpointButton();
     }
 
     private void RecordReticleChange(Reticle before)
@@ -98,6 +99,13 @@ public partial class MainWindow
 
     private void WorkspaceKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.P && Keyboard.Modifiers == ModifierKeys.Control && !Preview.IsMouseCaptured)
+        {
+            e.Handled = true;
+            ShowCommandPalette();
+            return;
+        }
+
         if (!EditorPanel.IsVisible)
             return;
 
