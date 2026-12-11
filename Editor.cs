@@ -227,12 +227,6 @@ public partial class MainWindow
 
         RefreshProfileSelection(reticle);
         ShapeValue.Text = ShapeNames[(int)reticle.Shape];
-        SizeValue.Text = reticle.Shape switch
-        {
-            ReticleShape.Dot => $"Точка {reticle.DotSize} px",
-            ReticleShape.Ring => $"Диаметр {reticle.Length} px",
-            _ => $"Длина {reticle.Length} px  ·  зазор {reticle.Gap} px"
-        };
         CanvasPosition.Text = $"X {reticle.OffsetX:+0;-0;0}    Y {reticle.OffsetY:+0;-0;0}";
 
         foreach (var slider in _sliders)

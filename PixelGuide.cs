@@ -5,11 +5,11 @@ namespace Prism;
 
 public sealed class PixelGuide : FrameworkElement
 {
-    private static readonly Brush Background = ReticleDrawing.Brush("#273A3B");
-    private static readonly Brush Fur = ReticleDrawing.Brush("#A9DECF");
+    private static readonly Brush Background = ReticleDrawing.Brush("#302642");
+    private static readonly Brush Fur = ReticleDrawing.Brush("#D3BEF5");
     private static readonly Brush InnerEar = ReticleDrawing.Brush("#F0B6BF");
-    private static readonly Brush Dark = ReticleDrawing.Brush("#223536");
-    private static readonly Brush Light = ReticleDrawing.Brush("#D6F4EC");
+    private static readonly Brush Dark = ReticleDrawing.Brush("#36284C");
+    private static readonly Brush Light = ReticleDrawing.Brush("#EEE0FF");
     private bool _excited;
     private static readonly Geometry Heart = Geometry.Parse("M34,12 C32,10 28,8 28,5 C28,1 33,0 34,4 C36,0 40,1 40,5 C40,8 36,10 34,12 Z");
     private bool _showHeart;

@@ -35,11 +35,7 @@ public partial class MainWindow
         if (!e.WidthChanged || InspectorColumn is null)
             return;
 
-        bool compact = e.NewSize.Width < 1200;
-        var labels = compact ? Visibility.Collapsed : Visibility.Visible;
-        NavigationColumn.Width = new GridLength(compact ? 65 : 142);
-        InspectorColumn.Width = new GridLength(compact ? 340 : 390);
-        EditorRailLabel.Visibility = ProfilesRailLabel.Visibility = SettingsRailLabel.Visibility = labels;
+        InspectorColumn.Width = new GridLength(e.NewSize.Width < 1150 ? 324 : 363);
     }
 
     private void ConfigureInspector()

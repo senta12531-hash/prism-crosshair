@@ -3,24 +3,37 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Prism"
         xmlns:chrome="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="Prism Crosshair" Width="1360" Height="824" MinWidth="1000" MinHeight="654" SizeChanged="StudioSizeChanged"
+        Title="Prism Crosshair" Width="1360" Height="840" MinWidth="1000" MinHeight="654" SizeChanged="StudioSizeChanged"
         WindowStyle="None" ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
         Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}"
         TextElement.Foreground="{StaticResource TextBrush}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
         Icon="/Assets/Prism.ico" UseLayoutRounding="True" SnapsToDevicePixels="True" KeyDown="WindowKeyDown" PreviewKeyDown="WorkspaceKeyDown" LostMouseCapture="HistoryCaptureLost" Loaded="WorkspaceLoaded">
   <chrome:WindowChrome.WindowChrome>
-    <chrome:WindowChrome CaptionHeight="51" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/>
+    <chrome:WindowChrome CaptionHeight="61" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/>
   </chrome:WindowChrome.WindowChrome>
 
   <Grid>
-    <Grid.RowDefinitions><RowDefinition Height="53"/><RowDefinition/><RowDefinition Height="34"/></Grid.RowDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="62"/><RowDefinition/><RowDefinition Height="34"/></Grid.RowDefinitions>
 
     <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
-      <Grid Margin="25,0,12,0">
+      <Grid Margin="28,0,14,0">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-          <TextBlock Text="Prism" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="21" FontWeight="Bold"/>
-          <Image Source="/Assets/Prism.ico" Width="24" Height="24" Margin="10,0,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <Image Source="/Assets/Prism.ico" Width="27" Height="27" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Text="Prism" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
         </StackPanel>
+        <Border Style="{StaticResource NavigationBar}" HorizontalAlignment="Center" VerticalAlignment="Center" chrome:WindowChrome.IsHitTestVisibleInChrome="True">
+          <StackPanel Orientation="Horizontal">
+          <Button x:Name="EditorTab" Tag="active" Click="EditorClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Редактор" ToolTip="Редактор">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE771;" Style="{StaticResource RailGlyph}"/><TextBlock Text="Редактор" Style="{StaticResource RailLabel}"/></StackPanel>
+          </Button>
+          <Button x:Name="ProfilesTab" Click="ProfilesClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Профили" ToolTip="Профили">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8F1;" Style="{StaticResource RailGlyph}"/><TextBlock Text="Профили" Style="{StaticResource RailLabel}"/></StackPanel>
+          </Button>
+          <Button x:Name="SettingsTab" Click="SettingsClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Настройки" ToolTip="Настройки">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource RailGlyph}"/><TextBlock Text="Настройки" Style="{StaticResource RailLabel}"/></StackPanel>
+          </Button>
+          </StackPanel>
+        </Border>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" chrome:WindowChrome.IsHitTestVisibleInChrome="True">
           <Button Style="{StaticResource WindowButton}" Content="&#xE921;" Click="MinimizeClick" ToolTip="Свернуть" AutomationProperties.Name="Свернуть"/>
           <Button x:Name="MaximizeButton" Style="{StaticResource WindowButton}" Content="&#xE922;" Click="MaximizeClick" ToolTip="Развернуть" AutomationProperties.Name="Развернуть"/>
@@ -30,30 +43,16 @@
     </Border>
 
     <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions><ColumnDefinition x:Name="NavigationColumn" Width="142"/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
-        <StackPanel Margin="10,18">
-          <Button x:Name="EditorTab" Tag="active" Click="EditorClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Редактор" ToolTip="Редактор">
-            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE771;" Style="{StaticResource RailGlyph}"/><TextBlock x:Name="EditorRailLabel" Text="Редактор" Style="{StaticResource RailLabel}"/></StackPanel>
-          </Button>
-          <Button x:Name="ProfilesTab" Click="ProfilesClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Профили" ToolTip="Профили">
-            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8F1;" Style="{StaticResource RailGlyph}"/><TextBlock x:Name="ProfilesRailLabel" Text="Профили" Style="{StaticResource RailLabel}"/></StackPanel>
-          </Button>
-          <Button x:Name="SettingsTab" Click="SettingsClick" Style="{StaticResource NavButton}" AutomationProperties.Name="Настройки" ToolTip="Настройки">
-            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource RailGlyph}"/><TextBlock x:Name="SettingsRailLabel" Text="Настройки" Style="{StaticResource RailLabel}"/></StackPanel>
-          </Button>
-        </StackPanel>
-      </Border>
-      <Grid Grid.Column="1" Margin="21,15,21,0">
+      <Grid Margin="28,22,28,0">
       <Grid x:Name="EditorPanel">
-        <Grid.RowDefinitions><RowDefinition Height="75"/><RowDefinition/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="84"/><RowDefinition/></Grid.RowDefinitions>
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <StackPanel VerticalAlignment="Top">
             <TextBlock Text="Редактор прицела" Style="{StaticResource PageHeading}"/>
             <TextBlock x:Name="ProfileCaption" Foreground="{StaticResource MutedBrush}" FontSize="14" Margin="2,0,0,0"/>
           </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,12">
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,17">
             <Button Content="Сохранить профиль" Click="SavePresetClick" Margin="0,0,8,0" MinHeight="39"/>
             <Button Content="&#xE712;" Style="{StaticResource IconButton}" Click="OpenTransferMenu" AutomationProperties.Name="Действия с прицелом"
                     ToolTip="Копирование, вставка, экспорт PNG" MinHeight="39" Margin="0,0,8,0"/>
@@ -71,10 +70,10 @@
         </Grid>
 
         <Grid Grid.Row="1">
-          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="15"/><ColumnDefinition x:Name="InspectorColumn" Width="390"/></Grid.ColumnDefinitions>
-          <Border Style="{StaticResource Panel}" Padding="0">
+          <Grid.ColumnDefinitions><ColumnDefinition x:Name="InspectorColumn" Width="363"/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Border Grid.Column="2" Style="{StaticResource Panel}" Padding="0">
             <Grid>
-              <Grid.RowDefinitions><RowDefinition Height="50"/><RowDefinition/><RowDefinition Height="51"/><RowDefinition Height="65"/></Grid.RowDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="55"/><RowDefinition/><RowDefinition Height="52"/><RowDefinition Height="64"/></Grid.RowDefinitions>
               <DockPanel Margin="14,0">
             <Border DockPanel.Dock="Right" VerticalAlignment="Center" Padding="10,7" Style="{StaticResource StageChip}">
               <StackPanel Orientation="Horizontal">
@@ -83,7 +82,7 @@
               </StackPanel>
             </Border>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBlock Text="Предпросмотр" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" Margin="0,0,13,0"/>
+                  <TextBlock Text="Холст" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" Margin="0,0,13,0"/>
                   <Button x:Name="UndoButton" IsEnabled="False" Content="&#xE7A7;" Style="{StaticResource IconButton}" Click="UndoClick"
                           AutomationProperties.Name="Отменить изменение" ToolTip="Отменить изменение · Ctrl + Z" Width="32" Margin="0,0,4,0"/>
                   <Button x:Name="RedoButton" IsEnabled="False" Content="&#xE7A6;" Style="{StaticResource IconButton}" Click="RedoClick"
@@ -91,7 +90,7 @@
                   <Button x:Name="MoveButton" Content="Переместить" Click="MoveClick" ToolTip="Перетащить прицел мышью или сдвинуть стрелками" MinHeight="31" Margin="9,0,0,0"/>
                 </StackPanel>
               </DockPanel>
-              <Grid Grid.Row="1">
+              <Grid Grid.Row="1" Margin="11,0,11,0">
                 <local:PreviewSurface x:Name="Preview" ClipToBounds="True" Focusable="True" AutomationProperties.Name="Холст прицела"
                     MouseLeftButtonDown="CanvasDown" MouseMove="CanvasMove" MouseLeftButtonUp="CanvasUp"
                     LostMouseCapture="CanvasCaptureLost" PreviewMouseWheel="CanvasWheel" PreviewKeyDown="CanvasKeyDown"/>
@@ -120,13 +119,13 @@
                 <Button x:Name="CompareButton" DockPanel.Dock="Left" Content="До / Сейчас" IsEnabled="False" Click="CompareClick" ToolTip="Сравнить с предыдущим состоянием" VerticalAlignment="Center" MinHeight="32" Margin="6,0,0,0"/>
                 <Button DockPanel.Dock="Left" Content="&#xE790;" Style="{StaticResource IconButton}" MinHeight="31" Width="32" Margin="6,0,0,0" Click="BackgroundClick" VerticalAlignment="Center" AutomationProperties.Name="Выбрать цвет фона" ToolTip="Выбрать цвет фона"/>
               </DockPanel>
-              <Border Grid.Row="3" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="13,0">
+              <Border Grid.Row="3" Background="{StaticResource InsetBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Margin="11,0,11,10" Padding="9,0">
                 <DockPanel>
                   <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE72A;" Width="32" VerticalAlignment="Center"
                           Click="NextTipClick" AutomationProperties.Name="Следующая подсказка" ToolTip="Следующая подсказка"/>
-                  <Button DockPanel.Dock="Left" Width="47" Height="44" BorderThickness="0" Background="Transparent" Padding="0"
+                  <Button DockPanel.Dock="Left" Width="43" Height="39" BorderThickness="0" Background="Transparent" Padding="0"
                           VerticalAlignment="Center" Click="PetGuideClick" AutomationProperties.Name="Погладить Пикселя" ToolTip="Погладить Пикселя" Margin="0,0,9,0">
-                    <local:PixelGuide x:Name="Pixel" Width="41" Height="39"/>
+                    <local:PixelGuide x:Name="Pixel" Width="37" Height="35"/>
                   </Button>
                   <Button x:Name="TryCatButton" DockPanel.Dock="Right" MinHeight="29" Content="Примерить «Котика»" Click="TryCatClick"
                           Visibility="Collapsed" Margin="4,0,5,0" VerticalAlignment="Center"/>
@@ -138,29 +137,31 @@
               </Border>
             </Grid>
           </Border>
-          <Border Grid.Column="2" Style="{StaticResource Panel}">
+          <Border Style="{StaticResource Panel}">
             <DockPanel>
-              <Border DockPanel.Dock="Top" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="16,13">
+              <Border DockPanel.Dock="Top" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="16,15,16,12">
                 <StackPanel>
-                  <TextBlock Text="Параметры" Style="{StaticResource SectionHeading}" Margin="0,0,0,10"/>
+                  <TextBlock Text="Редактирование" Style="{StaticResource SectionHeading}" Margin="0,0,0,13"/>
                   <Grid>
-                    <TextBox x:Name="InspectorSearch" MinHeight="35" Padding="32,2,37,2" TextChanged="InspectorSearchChanged"
+                    <TextBox x:Name="InspectorSearch" MinHeight="38" Padding="32,2,44,2" TextChanged="InspectorSearchChanged"
                              PreviewKeyDown="InspectorSearchKeyDown" AutomationProperties.Name="Поиск настройки"/>
                     <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Margin="11,0,0,0" VerticalAlignment="Center"
                                Foreground="{StaticResource MutedBrush}" IsHitTestVisible="False"/>
                     <TextBlock x:Name="InspectorPlaceholder" Text="Найти настройку" Margin="32,0,0,0" VerticalAlignment="Center"
                                Foreground="{StaticResource MutedBrush}" IsHitTestVisible="False"/>
-                    <Button DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center" Width="32" MinHeight="25" Padding="0"
-                            BorderThickness="0" Background="Transparent" Click="FocusInspectorSearch" Content="Ctrl K" FontSize="10" ToolTip="Поиск настройки · Ctrl + K"
+                    <Button DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center" Width="39" MinHeight="25" Padding="0"
+                            BorderThickness="0" Background="Transparent" Click="FocusInspectorSearch" Content="Ctrl K" FontSize="10" Foreground="{StaticResource MutedBrush}" ToolTip="Поиск настройки · Ctrl + K"
                             AutomationProperties.Name="Открыть поиск настройки"/>
                   </Grid>
-                  <UniformGrid x:Name="InspectorTabs" Rows="1" Margin="-3,10,-3,0">
+                  <Border Background="{StaticResource InsetBrush}" CornerRadius="9" Padding="3" Margin="0,11,0,0">
+                  <UniformGrid x:Name="InspectorTabs" Rows="1">
                   <Button x:Name="ShapeTool" Content="Форма" Style="{StaticResource InspectorTab}" Click="TuningClick" AutomationProperties.Name="Форма"/>
                   <Button x:Name="SizeTool" Content="Размер" Style="{StaticResource InspectorTab}" Click="TuningClick" AutomationProperties.Name="Размер"/>
                   <Button x:Name="ColorTool" Content="Цвет" Style="{StaticResource InspectorTab}" Click="TuningClick" AutomationProperties.Name="Цвет"/>
                   <Button x:Name="OutlineTool" Content="Контур" Style="{StaticResource InspectorTab}" Click="TuningClick" AutomationProperties.Name="Контур"/>
                   <Button x:Name="PositionTool" Content="Сдвиг" Style="{StaticResource InspectorTab}" Click="TuningClick" AutomationProperties.Name="Положение"/>
                   </UniformGrid>
+                  </Border>
                 </StackPanel>
               </Border>
               <ScrollViewer x:Name="InspectorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -183,7 +184,7 @@
           <DockPanel Margin="0,0,0,4">
             <Button DockPanel.Dock="Right" Content="Сбросить прицел" AutomationProperties.Name="Сбросить" Click="ResetClick" MinHeight="26"
                     Padding="7,0" Background="Transparent" Foreground="{StaticResource MutedBrush}"/>
-            <TextBlock x:Name="SizeValue" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
+            <TextBlock Text="Геометрия" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
           </DockPanel>
           <StackPanel x:Name="GeometrySliders" Margin="-7,0"/>
             <CheckBox x:Name="VerticalToggle" Content="Своя длина вертикальных лучей" Checked="DetailChanged" Unchecked="DetailChanged"/>
@@ -240,17 +241,21 @@
       </Grid>
 
       <Grid x:Name="SettingsPanel" Visibility="Collapsed">
-        <Grid.RowDefinitions><RowDefinition Height="78"/><RowDefinition/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="84"/><RowDefinition/></Grid.RowDefinitions>
         <StackPanel>
           <TextBlock Text="Настройки" Style="{StaticResource PageHeading}"/>
-          <TextBlock Text="Монитор, горячая клавиша и обновления." Foreground="{StaticResource MutedBrush}" FontSize="14" Margin="2,0,0,0"/>
+          <TextBlock Text="Оверлей, запуск Windows и обновления" Foreground="{StaticResource MutedBrush}" FontSize="14" Margin="2,0,0,0"/>
         </StackPanel>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
           <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Border Style="{StaticResource Panel}" VerticalAlignment="Top" Padding="19">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <Border Style="{StaticResource Panel}" Padding="23" Margin="0,0,0,16">
               <StackPanel>
-                <TextBlock Text="Оверлей" Style="{StaticResource SectionHeading}" Margin="0,0,0,16"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,19">
+                  <Border Style="{StaticResource SectionIcon}"><TextBlock Text="&#xE7B3;" Style="{StaticResource SectionGlyph}"/></Border>
+                  <TextBlock Text="Оверлей" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
+                </StackPanel>
                 <TextBlock Text="Монитор для прицела" FontWeight="SemiBold" Margin="0,0,0,7"/>
                 <ComboBox x:Name="MonitorBox" SelectionChanged="MonitorChanged" AutomationProperties.Name="Монитор для прицела"/>
                 <TextBlock Text="Автоматический режим выбирает монитор активного окна." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,7,0,0"/>
@@ -269,16 +274,12 @@
                 <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,14,0,8"/>
                 <CheckBox x:Name="TrayToggle" Content="Сворачивать в системный трей" Checked="TrayPreferenceChanged" Unchecked="TrayPreferenceChanged"/>
               </StackPanel>
-            </Border>
-            <StackPanel Grid.Column="2">
-              <Border Style="{StaticResource Panel}" Padding="19" Margin="0,0,0,12">
-                <StackPanel x:Name="PreferencesHost"/>
               </Border>
-              <Border Style="{StaticResource Panel}" Padding="19">
+              <Border Style="{StaticResource Panel}" Padding="23">
               <StackPanel>
                 <DockPanel Margin="0,0,0,12">
                   <TextBlock x:Name="SettingsVersion" DockPanel.Dock="Right" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
-                  <TextBlock Text="Обновления Prism" Style="{StaticResource SectionHeading}"/>
+                  <StackPanel Orientation="Horizontal"><Border Style="{StaticResource SectionIcon}"><TextBlock Text="&#xE72C;" Style="{StaticResource SectionGlyph}"/></Border><TextBlock Text="Обновления" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/></StackPanel>
                 </DockPanel>
                 <CheckBox x:Name="UpdatesToggle" Content="Проверять обновления автоматически" Checked="UpdatePreferenceChanged" Unchecked="UpdatePreferenceChanged"/>
                 <TextBlock x:Name="UpdateFeedback" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,9,0,12" AutomationProperties.LiveSetting="Polite"/>
@@ -289,13 +290,16 @@
               </StackPanel>
               </Border>
             </StackPanel>
+            <Border Grid.Column="2" Style="{StaticResource Panel}" Padding="23" VerticalAlignment="Top">
+              <StackPanel x:Name="PreferencesHost"/>
+            </Border>
           </Grid>
         </ScrollViewer>
       </Grid>
       </Grid>
     </Grid>
 
-    <DockPanel Grid.Row="2" Margin="163,0,22,0" LastChildFill="True">
+    <DockPanel Grid.Row="2" Margin="28,0" LastChildFill="True">
       <Button x:Name="UpdateAvailable" DockPanel.Dock="Right" Visibility="Collapsed" Click="OpenReleaseClick" VerticalAlignment="Center"
               MinHeight="28" Margin="8,0,0,0" Tag="primary"/>
       <TextBlock x:Name="FooterVersion" DockPanel.Dock="Right" Style="{StaticResource Caption}" FontFamily="Cascadia Mono, Consolas" VerticalAlignment="Center"/>

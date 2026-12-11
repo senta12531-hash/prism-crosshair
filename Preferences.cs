@@ -20,13 +20,17 @@ public partial class MainWindow
 
     private void ConfigurePreferences()
     {
-        var heading = new TextBlock
-        {
-            Text = "Запуск и интерфейс",
-            Margin = new Thickness(0, 0, 0, 9)
-        };
+        var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 17) };
+        var icon = new Border();
+        icon.SetResourceReference(StyleProperty, "SectionIcon");
+        var glyph = new TextBlock { Text = "\uE713" };
+        glyph.SetResourceReference(StyleProperty, "SectionGlyph");
+        icon.Child = glyph;
+        header.Children.Add(icon);
+        var heading = new TextBlock { Text = "Запуск и интерфейс", VerticalAlignment = VerticalAlignment.Center };
         heading.SetResourceReference(StyleProperty, "SectionHeading");
-        PreferencesHost.Children.Add(heading);
+        header.Children.Add(heading);
+        PreferencesHost.Children.Add(header);
 
         AddWindowsStartupControl();
         AddPreferenceToggle("Запускать свёрнутым в трей", _settings.StartInTray,

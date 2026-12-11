@@ -54,7 +54,7 @@ public partial class MainWindow
         ProfilesHost.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         ProfilesHost.RowDefinitions.Add(new RowDefinition());
 
-        var header = new DockPanel { Margin = new Thickness(0, 0, 0, 19) };
+        var header = new DockPanel { Margin = new Thickness(0, 0, 0, 24) };
         var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         DockPanel.SetDock(actions, Dock.Right);
         var importButton = new Button { Content = "Импортировать JSON", MinHeight = 38, Margin = new Thickness(0, 0, 8, 0) };
@@ -64,13 +64,13 @@ public partial class MainWindow
         actions.Children.Add(importButton);
         actions.Children.Add(saveButton);
         header.Children.Add(actions);
-        header.Children.Add(new TextBlock
-        {
-            Text = "Профили", Style = (Style)FindResource("PageHeading"), VerticalAlignment = VerticalAlignment.Center
-        });
+        var heading = new StackPanel();
+        heading.Children.Add(new TextBlock { Text = "Профили", Style = (Style)FindResource("PageHeading") });
+        heading.Children.Add(ProfileText("Готовые и сохранённые прицелы", 14, "MutedBrush"));
+        header.Children.Add(heading);
         ProfilesHost.Children.Add(header);
 
-        var filters = new DockPanel { Margin = new Thickness(0, 0, 0, 13) };
+        var filters = new DockPanel { Margin = new Thickness(11) };
         var sort = new ComboBox
         {
             ItemsSource = new[] { "По умолчанию", "Название: А–Я", "Название: Я–А", "Избранные сначала" },
@@ -117,8 +117,12 @@ public partial class MainWindow
         clear.Click += (_, _) => { _profileSearch.Clear(); _profileSearch.Focus(); };
         searchHost.Children.Add(clear);
         filters.Children.Add(searchHost);
-        Grid.SetRow(filters, 1);
-        ProfilesHost.Children.Add(filters);
+        var filterBar = new Border
+        {
+            Style = (Style)FindResource("Panel"), Child = filters, Margin = new Thickness(0, 0, 0, 15)
+        };
+        Grid.SetRow(filterBar, 1);
+        ProfilesHost.Children.Add(filterBar);
 
         _profileCount = ProfileText("", 12, "MutedBrush");
         _profileCount.Margin = new Thickness(1, 0, 0, 10);
@@ -128,6 +132,16 @@ public partial class MainWindow
 
         _profileCards = new WrapPanel();
         _profileScroll = new ScrollViewer { Content = _profileCards, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        _profileScroll.SizeChanged += (_, e) =>
+        {
+            if (!e.WidthChanged)
+                return;
+
+            var scrollbarGutter = Math.Max(SystemParameters.VerticalScrollBarWidth, 12) + 8;
+            var available = Math.Max(1, e.NewSize.Width - scrollbarGutter);
+            int columns = Math.Clamp((int)(available / 265), 1, 5);
+            _profileCards.ItemWidth = Math.Floor(available / columns);
+        };
         Grid.SetRow(_profileScroll, 3);
         ProfilesHost.Children.Add(_profileScroll);
         _profileEmpty = ProfileText("", 16, "MutedBrush");
@@ -203,17 +217,17 @@ public partial class MainWindow
     private void AddPresetCard(Preset preset)
     {
         bool custom = !BuiltIns.Any(profile => ReferenceEquals(profile, preset));
-        var card = new Grid { Width = 229, Margin = new Thickness(0, 0, 12, 12) };
+        var card = new Grid { Margin = new Thickness(0, 0, 12, 14) };
         var tile = new Grid();
-        tile.RowDefinitions.Add(new RowDefinition { Height = new GridLength(100) });
+        tile.RowDefinitions.Add(new RowDefinition { Height = new GridLength(135) });
         tile.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var preview = new ProfileThumbnail(preset.Reticle);
         tile.Children.Add(preview);
-        var details = new StackPanel { Margin = new Thickness(12, 10, 12, 12) };
-        var title = ProfileText(preset.Name, 15, "TextBrush");
+        var details = new StackPanel { Margin = new Thickness(14, 11, 14, 13) };
+        var title = ProfileText(preset.Name, 16, "TextBrush");
         title.FontWeight = FontWeights.SemiBold;
         details.Children.Add(title);
-        var description = ProfileText($"{ProfileShape(preset)}  ·  {(custom ? "Пользовательский" : "Встроенный")}", 11, "MutedBrush");
+        var description = ProfileText($"{ProfileShape(preset)} · {(custom ? "Личный профиль" : "Встроенный")}", 12, "MutedBrush");
         description.Margin = new Thickness(0, 4, 0, 0);
         description.IsHitTestVisible = false;
         details.Children.Add(description);
@@ -229,7 +243,7 @@ public partial class MainWindow
         var tileActions = new StackPanel
         {
             Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 9, 9, 0)
+            VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 10, 10, 0)
         };
         var favorite = ProfileIconButton(IsFavorite(preset) ? "★" : "☆",
             (IsFavorite(preset) ? "Убрать из избранного: " : "В избранное: ") + preset.Name);
@@ -282,7 +296,7 @@ public partial class MainWindow
     {
         var button = new Button
         {
-            Content = icon, FontSize = 16, Width = 31, MinHeight = 28,
+            Content = icon, FontSize = 16, Width = 32, MinHeight = 30,
             Padding = new Thickness(0), ToolTip = label
         };
         AutomationProperties.SetName(button, label);
@@ -376,13 +390,7 @@ public partial class MainWindow
 
     private void DeleteProfile(Preset preset)
     {
-        var popup = new Window
-        {
-            Title = "Удаление профиля", Owner = this, Width = 390, SizeToContent = SizeToContent.Height,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize,
-            ShowInTaskbar = false, Background = (Brush)FindResource("WindowBrush"), FontFamily = FontFamily
-        };
-        var content = new StackPanel { Margin = new Thickness(20) };
+        var popup = CreateProfileDialog("Удаление профиля", out var content);
         var prompt = ProfileText($"Удалить профиль «{preset.Name}»?", 15, "TextBrush");
         prompt.TextWrapping = TextWrapping.Wrap;
         content.Children.Add(prompt);
@@ -393,7 +401,6 @@ public partial class MainWindow
         actions.Children.Add(cancel);
         actions.Children.Add(confirm);
         content.Children.Add(actions);
-        popup.Content = content;
         popup.Loaded += (_, _) => cancel.Focus();
         if (popup.ShowDialog() != true || !_settings.Presets.Remove(preset))
             return;
@@ -414,13 +421,7 @@ public partial class MainWindow
 
     private string? PromptForProfileName(string title, string initialName, Preset? original = null)
     {
-        var dialog = new Window
-        {
-            Owner = this, Title = title, Width = 390, SizeToContent = SizeToContent.Height,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, ResizeMode = ResizeMode.NoResize,
-            Background = (Brush)FindResource("WindowBrush"), FontFamily = FontFamily, FontSize = FontSize, Icon = Icon
-        };
-        var content = new StackPanel { Margin = new Thickness(20) };
+        var dialog = CreateProfileDialog(title, out var content);
         var label = ProfileText("Название профиля", 13, "TextBrush");
         label.FontWeight = FontWeights.SemiBold;
         label.Margin = new Thickness(0, 0, 0, 7);
@@ -440,7 +441,6 @@ public partial class MainWindow
         content.Children.Add(name);
         content.Children.Add(error);
         content.Children.Add(actions);
-        dialog.Content = content;
         dialog.Loaded += (_, _) => { name.Focus(); name.SelectAll(); };
 
         save.Click += (_, _) =>
@@ -454,6 +454,24 @@ public partial class MainWindow
                 dialog.DialogResult = true;
         };
         return dialog.ShowDialog() == true ? name.Text.Trim() : null;
+    }
+
+    private Window CreateProfileDialog(string title, out StackPanel content)
+    {
+        content = new StackPanel();
+        var heading = ProfileText(title, 23, "TextBrush");
+        heading.FontWeight = FontWeights.SemiBold;
+        heading.Margin = new Thickness(0, 0, 0, 18);
+        content.Children.Add(heading);
+
+        return new Window
+        {
+            Owner = this, Title = title, Width = 420, SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false,
+            WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, FontFamily = FontFamily,
+            FontSize = FontSize, Background = (Brush)FindResource("WindowBrush"), Icon = Icon,
+            Content = new Border { Style = (Style)FindResource("Panel"), Child = content, Padding = new Thickness(22) }
+        };
     }
 
     private bool ProfileNameExists(string name, Preset? original = null) =>
@@ -539,9 +557,9 @@ public partial class MainWindow
 
 internal sealed class ProfileThumbnail(Reticle reticle) : FrameworkElement
 {
-    private static readonly Brush Surface = ReticleDrawing.Brush("#171D20");
-    private static readonly Brush Dot = ReticleDrawing.Brush("#364245");
-    private static readonly Pen Axis = new(ReticleDrawing.Brush("#293538"), 1);
+    private static readonly Brush Surface = ReticleDrawing.Brush("#16151D");
+    private static readonly Brush Dot = ReticleDrawing.Brush("#443C56");
+    private static readonly Pen Axis = new(ReticleDrawing.Brush("#332D43"), 1);
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -554,6 +572,7 @@ internal sealed class ProfileThumbnail(Reticle reticle) : FrameworkElement
         for (double x = center.X % 17; x < bounds.Width; x += 17)
         for (double y = center.Y % 17; y < bounds.Height; y += 17)
             dc.DrawEllipse(Dot, null, new Point(x, y), 0.65, 0.65);
+        dc.DrawEllipse(null, Axis, center, 39, 39);
         dc.DrawLine(Axis, new Point(center.X, 7), new Point(center.X, bounds.Bottom - 7));
         dc.DrawLine(Axis, new Point(7, center.Y), new Point(bounds.Right - 7, center.Y));
         double extent = Math.Max(reticle.DotSize / 2.0, Math.Max(reticle.Length, reticle.VerticalLength ?? reticle.Length)

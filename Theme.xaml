@@ -1,17 +1,18 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <SolidColorBrush x:Key="WindowBrush" Color="#101219"/>
-  <SolidColorBrush x:Key="PanelBrush" Color="#191D28"/>
-  <SolidColorBrush x:Key="InputBrush" Color="#222836"/>
-  <SolidColorBrush x:Key="HoverBrush" Color="#2D3749"/>
-  <SolidColorBrush x:Key="LineBrush" Color="#303849"/>
-  <SolidColorBrush x:Key="TextBrush" Color="#F1F1F8"/>
-  <SolidColorBrush x:Key="MutedBrush" Color="#AAB5CB"/>
-  <SolidColorBrush x:Key="AccentBrush" Color="#F2C49D"/>
-  <SolidColorBrush x:Key="AccentDarkBrush" Color="#393032"/>
-  <SolidColorBrush x:Key="PrimaryBrush" Color="#F2C49D"/>
-  <SolidColorBrush x:Key="FocusBrush" Color="#FAE4CC"/>
+  <SolidColorBrush x:Key="WindowBrush" Color="#141419"/>
+  <SolidColorBrush x:Key="PanelBrush" Color="#1B1B23"/>
+  <SolidColorBrush x:Key="InsetBrush" Color="#17171E"/>
+  <SolidColorBrush x:Key="InputBrush" Color="#24242E"/>
+  <SolidColorBrush x:Key="HoverBrush" Color="#30303F"/>
+  <SolidColorBrush x:Key="LineBrush" Color="#343440"/>
+  <SolidColorBrush x:Key="TextBrush" Color="#F7F5FF"/>
+  <SolidColorBrush x:Key="MutedBrush" Color="#B2AFC2"/>
+  <SolidColorBrush x:Key="AccentBrush" Color="#CBBBFF"/>
+  <SolidColorBrush x:Key="AccentDarkBrush" Color="#353048"/>
+  <SolidColorBrush x:Key="PrimaryBrush" Color="#CBBBFF"/>
+  <SolidColorBrush x:Key="FocusBrush" Color="#E4DCFF"/>
   <SolidColorBrush x:Key="DangerBrush" Color="#FFA7AE"/>
 
   <Style TargetType="TextBlock">
@@ -28,20 +29,20 @@
   </Style>
   <Style x:Key="PageHeading" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
-    <Setter Property="FontSize" Value="32"/>
+    <Setter Property="FontSize" Value="36"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
-    <Setter Property="LineHeight" Value="42"/>
+    <Setter Property="LineHeight" Value="49"/>
     <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
   </Style>
   <Style x:Key="Panel" TargetType="Border">
     <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
     <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="CornerRadius" Value="14"/>
   </Style>
   <Style x:Key="StageChip" TargetType="Border">
-    <Setter Property="Background" Value="#202635"/>
-    <Setter Property="BorderBrush" Value="#344055"/>
+    <Setter Property="Background" Value="{StaticResource InsetBrush}"/>
+    <Setter Property="BorderBrush" Value="#3E3A50"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="CornerRadius" Value="7"/>
   </Style>
@@ -52,19 +53,25 @@
     <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="CornerRadius" Value="9"/>
   </Style>
-  <Style x:Key="ToolValue" TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
-    <Setter Property="FontSize" Value="12"/>
-    <Setter Property="FontWeight" Value="Normal"/>
-    <Setter Property="Margin" Value="0,3,0,0"/>
-    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+  <Style x:Key="NavigationBar" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource InsetBrush}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Padding" Value="4"/>
   </Style>
-  <Style x:Key="ToolIcon" TargetType="Border">
-    <Setter Property="Width" Value="30"/>
-    <Setter Property="Height" Value="30"/>
-    <Setter Property="Background" Value="#242C3B"/>
-    <Setter Property="CornerRadius" Value="5"/>
-    <Setter Property="Margin" Value="0,0,9,0"/>
+  <Style x:Key="SectionIcon" TargetType="Border">
+    <Setter Property="Width" Value="34"/>
+    <Setter Property="Height" Value="34"/>
+    <Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="Margin" Value="0,0,10,0"/>
+    <Setter Property="Background" Value="{StaticResource AccentDarkBrush}"/>
+  </Style>
+  <Style x:Key="SectionGlyph" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+    <Setter Property="FontSize" Value="15"/>
+    <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
   <Style x:Key="Focus">
@@ -101,11 +108,11 @@
             <Trigger Property="Tag" Value="primary">
               <Setter TargetName="Surface" Property="Background" Value="{StaticResource PrimaryBrush}"/>
               <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
-              <Setter Property="Foreground" Value="#2A2022"/>
+              <Setter Property="Foreground" Value="#211B33"/>
             </Trigger>
             <MultiTrigger>
               <MultiTrigger.Conditions><Condition Property="Tag" Value="primary"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
-              <Setter TargetName="Surface" Property="Background" Value="#F6D5B6"/>
+              <Setter TargetName="Surface" Property="Background" Value="#DDCEFF"/>
             </MultiTrigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
           </ControlTemplate.Triggers>
@@ -127,9 +134,10 @@
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
     <Setter Property="Padding" Value="11,0"/>
-    <Setter Property="Height" Value="44"/>
+    <Setter Property="Height" Value="33"/>
+    <Setter Property="MinHeight" Value="33"/>
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
-    <Setter Property="Margin" Value="0,0,0,5"/>
+    <Setter Property="Margin" Value="2,0"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
     <Style.Triggers>
       <Trigger Property="Tag" Value="active">
@@ -141,7 +149,8 @@
   <Style x:Key="InspectorTab" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
     <Setter Property="MinHeight" Value="31"/>
     <Setter Property="Padding" Value="2,0"/>
-    <Setter Property="Margin" Value="3,0"/>
+    <Setter Property="Margin" Value="1,0"/>
+    <Setter Property="FontSize" Value="12"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
@@ -165,7 +174,7 @@
     <Setter Property="Background" Value="{StaticResource InputBrush}"/>
     <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
     <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
-    <Setter Property="SelectionBrush" Value="#345B53"/>
+    <Setter Property="SelectionBrush" Value="#48405D"/>
     <Setter Property="Padding" Value="10,3"/>
     <Setter Property="MinHeight" Value="34"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -194,8 +203,8 @@
         <ControlTemplate TargetType="CheckBox">
           <DockPanel Background="Transparent">
             <Border x:Name="Track" DockPanel.Dock="Right" Width="34" Height="19" CornerRadius="10"
-                    Background="#313D46" BorderBrush="#667985" BorderThickness="1" VerticalAlignment="Center" Margin="8,0,0,0">
-              <Ellipse x:Name="Knob" Fill="#CAD9DC" Width="11" Height="11" Margin="3,0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                    Background="#373343" BorderBrush="#6F6684" BorderThickness="1" VerticalAlignment="Center" Margin="8,0,0,0">
+              <Ellipse x:Name="Knob" Fill="#D9D5E4" Width="11" Height="11" Margin="3,0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             </Border>
             <ContentPresenter VerticalAlignment="Center"/>
           </DockPanel>
@@ -204,7 +213,7 @@
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}"/>
               <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-              <Setter TargetName="Knob" Property="Fill" Value="#192825"/>
+              <Setter TargetName="Knob" Property="Fill" Value="#2B2146"/>
               <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
             </Trigger>
           </ControlTemplate.Triggers>
@@ -288,12 +297,12 @@
         <ControlTemplate TargetType="Slider">
           <Track x:Name="PART_Track" Focusable="False">
             <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource SliderRamp}" Command="Slider.DecreaseLarge" Background="{StaticResource AccentBrush}"/></Track.DecreaseRepeatButton>
-            <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource SliderRamp}" Command="Slider.IncreaseLarge" Background="#3D4A53"/></Track.IncreaseRepeatButton>
+            <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource SliderRamp}" Command="Slider.IncreaseLarge" Background="#494355"/></Track.IncreaseRepeatButton>
             <Track.Thumb>
               <Thumb Width="14" Height="14" Margin="0" Cursor="SizeWE">
                 <Thumb.Template>
                   <ControlTemplate TargetType="Thumb">
-                    <Ellipse Fill="{StaticResource FocusBrush}" Stroke="#314A43" StrokeThickness="2"/>
+                    <Ellipse Fill="{StaticResource FocusBrush}" Stroke="#292339" StrokeThickness="2"/>
                   </ControlTemplate>
                 </Thumb.Template>
               </Thumb>
@@ -303,5 +312,62 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+  </Style>
+  <Style TargetType="ToolTip">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="ToolTip">
+        <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="7" Padding="9,6">
+          <ContentPresenter/>
+        </Border>
+      </ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ContextMenu">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="ContextMenu">
+        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="4">
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/></ScrollViewer>
+        </Border>
+      </ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="MenuItem">
+        <Border x:Name="MenuSurface" Background="Transparent" CornerRadius="6" Padding="11,8">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="{StaticResource MutedBrush}" Margin="12,0,0,0"/>
+            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+          </DockPanel>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="MenuSurface" Property="Background" Value="{StaticResource HoverBrush}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ScrollBar">
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Vertical">
+        <Setter Property="Width" Value="12"/>
+        <Setter Property="Template">
+          <Setter.Value><ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+              <Track.Thumb><Thumb MinHeight="24">
+                <Thumb.Template><ControlTemplate TargetType="Thumb">
+                  <Border Background="{StaticResource LineBrush}" Margin="3,1" CornerRadius="3"/>
+                </ControlTemplate></Thumb.Template>
+              </Thumb></Track.Thumb>
+            </Track>
+          </ControlTemplate></Setter.Value>
+        </Setter>
+      </Trigger>
+    </Style.Triggers>
   </Style>
 </ResourceDictionary>

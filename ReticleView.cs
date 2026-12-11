@@ -174,16 +174,16 @@ public sealed class PresetGlyph : FrameworkElement
 
 public sealed class PreviewSurface : FrameworkElement
 {
-    private static readonly Brush DotBrush = ReticleDrawing.Brush("#3F4A65");
+    private static readonly Brush DotBrush = ReticleDrawing.Brush("#433A56");
     private static readonly Brush LightDotBrush = ReticleDrawing.Brush("#B3BCD2");
-    private static readonly Brush LabelBrush = ReticleDrawing.Brush("#A9B6D1");
+    private static readonly Brush LabelBrush = ReticleDrawing.Brush("#AE9ECB");
     private static readonly Brush LightLabelBrush = ReticleDrawing.Brush("#515A75");
-    private static readonly Pen Rule = new(ReticleDrawing.Brush("#303C56"), 1);
+    private static readonly Pen Rule = new(ReticleDrawing.Brush("#352E46"), 1);
     private static readonly Pen LightRule = new(ReticleDrawing.Brush("#BBC5DA"), 1);
     private static readonly Brush Dark = ReticleDrawing.Brush("#101519");
     private static readonly Brush Light = ReticleDrawing.Brush("#DDE8E7");
     private static readonly Brush Gradient = new RadialGradientBrush(
-        (Color)ColorConverter.ConvertFromString("#2F3550"), (Color)ColorConverter.ConvertFromString("#181C2B"))
+        (Color)ColorConverter.ConvertFromString("#30263F"), (Color)ColorConverter.ConvertFromString("#191723"))
     {
         RadiusX = 0.58, RadiusY = 0.79
     };
@@ -254,14 +254,25 @@ public sealed class PreviewSurface : FrameworkElement
 
         if (_guides && _comparison is null && _scene is (PreviewScene.Grid or PreviewScene.Light))
         {
-            for (var x = center.X % 20; x < bounds.Width; x += 20)
-            for (var y = center.Y % 20; y < bounds.Height; y += 20)
-                dc.DrawEllipse(isLight ? LightDotBrush : DotBrush, null, new Point(x, y), 0.85, 0.85);
+            var dpi = VisualTreeHelper.GetDpi(this);
+            double scaleX = _zoom / dpi.DpiScaleX;
+            double scaleY = _zoom / dpi.DpiScaleY;
+            int gridUnit = scaleX >= 3.2 ? 5 : scaleX >= 1.6 ? 10 : 20;
+            double stepX = gridUnit * scaleX;
+            double stepY = gridUnit * scaleY;
+
+            for (var x = center.X % stepX; x < bounds.Width; x += stepX)
+            for (var y = center.Y % stepY; y < bounds.Height; y += stepY)
+                dc.DrawEllipse(isLight ? LightDotBrush : DotBrush, null, new Point(x, y), 0.72, 0.72);
 
             if (_scene == PreviewScene.Grid)
+            {
+                dc.DrawEllipse(null, pen, center, 22 * scaleX, 22 * scaleY);
+                dc.DrawEllipse(null, pen, center, 38 * scaleX, 38 * scaleY);
                 DrawRulers(dc, bounds, center);
+            }
             else
-                dc.DrawEllipse(null, pen, center, 72, 72);
+                dc.DrawEllipse(null, pen, center, 22 * scaleX, 22 * scaleY);
             dc.DrawLine(pen, new Point(center.X, 28), new Point(center.X, bounds.Bottom - 28));
             dc.DrawLine(pen, new Point(28, center.Y), new Point(bounds.Right - 28, center.Y));
             dc.DrawText(ReticleDrawing.Text("−X", 10, text), new Point(25, center.Y + 7));
@@ -330,7 +341,7 @@ public sealed class PreviewSurface : FrameworkElement
     private void DrawRulers(DrawingContext dc, Rect bounds, Point center)
     {
         const int edge = 20;
-        var strip = ReticleDrawing.Brush("#1E2435");
+        var strip = ReticleDrawing.Brush("#201C2D");
         dc.DrawRectangle(strip, null, new Rect(0, 0, bounds.Width, edge));
         dc.DrawRectangle(strip, null, new Rect(0, 0, edge, bounds.Height));
         var dpi = VisualTreeHelper.GetDpi(this);
